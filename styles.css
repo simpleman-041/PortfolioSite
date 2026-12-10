@@ -21,16 +21,14 @@
   --handoff-length: 50svh;
   --wave-lead: 200px;
 
-  --intro-gentle: 640ms;
-  --intro-pause: 800ms;
-  --intro-burst: 300ms;
-  --intro-start-scale: .009;
-  --intro-hold-scale: .046;
-  --intro-backdrop-duration: 160ms;
-  --intro-reveal-fraction: .30;
-  --intro-burst-start: calc(var(--intro-gentle) + var(--intro-pause));
-  --intro-reveal-start: calc(var(--intro-burst-start) + var(--intro-reveal-fraction) * var(--intro-burst));
-  --intro-fade-duration: calc((1 - var(--intro-reveal-fraction)) * var(--intro-burst));
+  --intro-fill: 1.3s;
+  --intro-hold: .5s;
+  --intro-horizontal: .1s;
+  --intro-vertical: .2s;
+  --intro-fade: .5s;
+  --intro-spread-start: calc(var(--intro-fill) + var(--intro-hold));
+  --intro-bloom-start: calc(var(--intro-spread-start) + var(--intro-horizontal));
+  --intro-fade-start: calc(var(--intro-bloom-start) + var(--intro-vertical));
 
   --photo-place-duration: 340ms;
   --photo-entry-scale: 1.20;
@@ -91,6 +89,18 @@ a:focus-visible {
   scroll-behavior: auto;
 }
 
+/* Keep the hero's width stable while the light covers the scrollbar gutter. */
+@media (hover: hover) and (pointer: fine) {
+  :root.intro-active {
+    scrollbar-gutter: auto;
+  }
+
+  .intro-active body {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+}
+
 .intro {
   display: none;
 }
@@ -101,56 +111,69 @@ a:focus-visible {
   inset: 0;
   display: block;
   overflow: hidden;
-  background: #070911;
+  background: #000;
   touch-action: none;
 }
 
 .intro-playing .intro {
-  animation: intro-backdrop var(--intro-backdrop-duration) var(--intro-reveal-start) both;
+  animation: intro-fade var(--intro-fade) var(--intro-fade-start) ease-in-out both;
 }
 
-.intro-playing .intro::before {
+.intro-bar {
   position: absolute;
-  content: "";
   top: 50%;
   left: 50%;
-  width: 165vmax;
-  aspect-ratio: 1;
+  width: 40%;
+  height: 3px;
   translate: -50% -50%;
-  background: radial-gradient(circle closest-side, white 15%, #fff 50%, #fff9 78%, transparent);
+}
+
+.intro-playing .intro-bar {
+  animation: intro-horizon var(--intro-horizontal) var(--intro-spread-start) ease-in forwards;
+}
+
+.intro-playing .intro-bar::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform-origin: left center;
   animation:
-    intro-light-in var(--intro-gentle) ease-out both,
-    intro-light-grow var(--intro-burst) var(--intro-burst-start) linear forwards,
-    intro-light-fade var(--intro-fade-duration) var(--intro-reveal-start) ease-out forwards;
+    intro-fill var(--intro-fill) ease-out both,
+    intro-charge var(--intro-hold) var(--intro-fill) ease-in forwards;
 }
 
-@keyframes intro-backdrop {
-  to {
-    background: transparent;
-  }
+/* A bright center and a wider, softer halo rise from the same horizon. */
+.intro-playing .intro::after {
+  content: "";
+  position: absolute;
+  inset: -75% 0;
+  background:
+    radial-gradient(ellipse 85% 46% at center, #fff 32%, #fffb 64%, transparent),
+    linear-gradient(transparent, #fff 29%, #fff 71%, transparent);
+  animation: intro-bloom var(--intro-vertical) var(--intro-bloom-start) ease-in both;
 }
 
-@keyframes intro-light-in {
-  from {
-    opacity: 0;
-    scale: var(--intro-start-scale);
-  }
-  to {
-    opacity: 1;
-    scale: var(--intro-hold-scale);
-  }
+@keyframes intro-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
-@keyframes intro-light-grow {
-  from {
-    scale: var(--intro-hold-scale);
-  }
-  to {
-    scale: 1;
-  }
+@keyframes intro-charge {
+  from { box-shadow: 0 0 0 transparent; }
+  to { box-shadow: 0 0 5px 2px #fffd, 0 0 22px 6px #fff7; }
 }
 
-@keyframes intro-light-fade {
+@keyframes intro-horizon {
+  to { transform: scaleX(2.5); }
+}
+
+@keyframes intro-bloom {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes intro-fade {
   from {
     opacity: 1;
   }
@@ -679,6 +702,8 @@ a:focus-visible {
 }
 
 .project-tags li {
+  display: grid;
+  place-items: center;
   border: 1px solid var(--sand-border);
   border-radius: 2em;
   background: var(--sand-frame);

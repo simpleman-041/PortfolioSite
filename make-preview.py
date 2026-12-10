@@ -24,6 +24,7 @@ css = re.sub(r'url\("(img/web/[^"]+)"\)', lambda match: f'url("{data(match[1])}"
 
 content = json.loads((root / "content.json").read_text())
 html = mark_snapshot(html, content)
+html = re.sub(r'href="(img/web/[^"]+)"', lambda match: f'href="{data(match[1])}"', html)
 html = re.sub(r'src="(img/web/[^"]+)"', lambda match: f'src="{data(match[1])}"', html)
 html = html.replace('<link rel="stylesheet" href="styles.css">', "<style>\n" + css + "\n</style>")
 html = html.replace(

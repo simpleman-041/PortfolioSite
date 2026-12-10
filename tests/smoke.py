@@ -73,13 +73,27 @@ with sync_playwright() as playwright:
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(url, wait_until="domcontentloaded")
-        page.wait_for_selector(".intro-active", state="attached")
+        page.wait_for_selector(".intro-playing", state="attached")
         assert page.locator(".intro").evaluate("""el => {
-          const light = getComputedStyle(el, "::before");
-          return light.animationDuration === "0.64s, 0.3s, 0.21s" &&
-            light.animationDelay === "0s, 1.44s, 1.53s";
+          const stages = Object.fromEntries(el.getAnimations({subtree: true}).map(animation => {
+            const {delay, duration} = animation.effect.getTiming();
+            return [animation.animationName, [delay, duration]];
+          }));
+          const expected = {
+            "intro-fill": [0, 1300], "intro-charge": [1300, 500], "intro-horizon": [1800, 100],
+            "intro-bloom": [1900, 200], "intro-fade": [2100, 500]
+          };
+          const bar = el.querySelector(".intro-bar");
+          return Object.entries(expected).every(([name, times]) =>
+            times.every((time, index) => Math.abs(stages[name][index] - time) < .01)) &&
+            Math.abs(bar.offsetWidth - el.clientWidth * .4) < 1 && bar.offsetHeight === 3 &&
+            getComputedStyle(el).backgroundColor === "rgb(0, 0, 0)" && document.querySelector("main").inert;
         }""")
+        gesture(page, mobile, 100)
+        page.keyboard.press("PageDown")
+        assert page.evaluate("scrollY") == 0
         page.wait_for_selector("html:not(.intro-active)", state="attached")
+        assert page.evaluate('!document.querySelector("main").inert')
         page.wait_for_load_state()
         page.evaluate("document.fonts.ready")
         assert page.locator(".journey-enabled").count() == 1
