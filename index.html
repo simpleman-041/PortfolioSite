@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Dai Saito のプロフィールと開発プロジェクトを紹介するポートフォリオ。">
+    <title>Dai Saito | Portfolio</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="portfolio.js" type="module"></script>
+  </head>
+  <body>
+    <main>
+      <section class="scene sky" aria-labelledby="sky-title">
+        <div class="sky-copy">
+          <h1 id="sky-title" lang="en">Keep<br>looking up</h1>
+        </div>
+        <a class="scroll-note" href="#profile" lang="en">Scroll to explore <span aria-hidden="true">↓</span></a>
+      </section>
+
+      <section id="profile" class="scene coast" aria-labelledby="profile-title">
+        <div class="coast-copy">
+          <h2 id="profile-title" lang="en"></h2>
+          <p id="profile-role"></p>
+          <nav id="profile-links" class="profile-links" aria-label="外部リンク" hidden></nav>
+        </div>
+      </section>
+
+      <p id="load-error" class="load-error" role="status" hidden></p>
+      <noscript><p class="load-error">プロフィールと作品一覧を表示するには、JavaScript を有効にしてください。</p></noscript>
+
+      <div class="sand">
+        <section id="about" class="about content-width" aria-labelledby="about-title">
+          <h2 id="about-title" class="section-title" lang="en">About</h2>
+          <div id="about-photos" class="collage"></div>
+          <div class="about-copy">
+            <div>
+              <p id="about-name-en" class="about-name-en" lang="en"></p>
+              <h3 id="about-name" class="about-name"></h3>
+              <dl id="about-details" class="about-details"></dl>
+            </div>
+            <div id="about-bio" class="about-bio"></div>
+          </div>
+        </section>
+
+        <section id="projects" class="projects" aria-labelledby="projects-title">
+          <h2 id="projects-title" class="section-title content-width" lang="en">PROJECT</h2>
+          <div id="project-list"></div>
+        </section>
+
+        <section id="contact" class="contact content-width" aria-labelledby="contact-title">
+          <h2 id="contact-title" class="section-title" lang="en">Let's Talk!</h2>
+          <p id="contact-message"></p>
+          <div id="contact-email"></div>
+          <p class="ending-note" lang="en">Keep Scrolling <span aria-hidden="true">↓</span></p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,74 @@
+{
+  "profile": {
+    "name": "Dai Saito",
+    "nameJa": "齋藤 大",
+    "role": "Web Developer",
+    "links": [],
+    "details": [
+      { "label": "所属", "value": "大学で情報系を専攻" },
+      { "label": "関心", "value": "ソフトウェア開発、プロダクト開発" }
+    ],
+    "bio": [
+      "こんにちは、齋藤 大です。ソフトウェア開発に興味があり、個人やチームでアプリやゲームを作っています。",
+      "このポートフォリオでは、これまでに作ったものと、普段の自分を紹介します。共通の趣味や興味があれば、ぜひお話ししましょう。"
+    ],
+    "photos": [
+      { "position": "training", "src": "img/training.JPG", "alt": "トレーニングの様子", "caption": "Training" },
+      { "position": "cycling", "src": "img/roadbike.png", "alt": "夕暮れの遊歩道に停めたロードバイク", "caption": "Cycling" },
+      { "position": "volunteer", "src": "img/volunteer.JPG", "alt": "ボランティア活動の様子", "caption": "Volunteer" },
+      { "position": "cooking", "src": "img/image.jpg", "alt": "鍋で調理している料理", "caption": "Cooking" },
+      { "position": "game", "src": "img/master.PNG", "alt": "" },
+      { "position": "flight", "src": "img/flight.png", "alt": "" },
+      { "position": "dog", "src": "img/cute_dog.png", "alt": "靴のそばにいる犬" },
+      { "position": "portrait", "src": "img/dai_selfie.png", "alt": "齋藤 大のポートレート" },
+      { "position": "shell", "src": "img/shells.png", "alt": "" },
+      { "position": "stone", "src": "img/stone.png", "alt": "" }
+    ]
+  },
+  "projects": [
+    {
+      "name": "Yondoku",
+      "subtitle": "書籍管理を効率化する読書記録アプリ",
+      "description": "本を登録し、読みたい本や読み終えた本を一覧で見返せる読書記録アプリです。",
+      "image": "img/Yondoku.png",
+      "alt": "Yondoku の書籍一覧画面",
+      "links": []
+    },
+    {
+      "name": "DoneTetris",
+      "subtitle": "ゲーム型タスク管理アプリ",
+      "description": "日々のタスク管理に、ブロックを積み上げるゲームの要素を取り入れたアプリです。",
+      "image": "img/DoneTetris.png",
+      "alt": "DoneTetris のタスク管理画面",
+      "links": []
+    },
+    {
+      "name": "BusFactorAPI",
+      "subtitle": "プロジェクトの属人化リスクを計測",
+      "description": "コードの変更履歴から、特定の開発者への知識の偏りを把握するための API です。",
+      "image": "img/busfactor.png",
+      "alt": "BusFactorAPI の操作画面",
+      "links": []
+    },
+    {
+      "name": "ZANRITSU",
+      "subtitle": "サムライをテーマにしたリズムゲーム",
+      "description": "和風のビジュアルを使い、タイミングに合わせて操作するリズムゲームです。",
+      "image": "img/finale-combo.png",
+      "alt": "ZANRITSU のプレイ画面",
+      "links": []
+    },
+    {
+      "name": "品川区防災支援",
+      "subtitle": "災害情報管理支援システム",
+      "description": "品川区を対象に、災害に関する情報を地図上で確認・管理できるシステムです。",
+      "image": "img/shinagawa_system.png",
+      "alt": "地図に災害情報を表示したシステム画面",
+      "links": []
+    }
+  ],
+  "contact": {
+    "message": "なんでも話しましょう！\n分野を問わず、興味を持ったことがあれば、\nぜひ気軽に声をかけてください。",
+    "email": ""
+  }
+}
