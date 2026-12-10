@@ -17,6 +17,77 @@ a { color: inherit; }
 a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 [hidden] { display: none !important; }
 
+.intro { display: none; }
+
+@media (min-width: 721px) and (hover: hover) and (pointer: fine) {
+  :root { scroll-behavior: smooth; scrollbar-gutter: stable; }
+  :root.intro-active { overflow: hidden; scroll-behavior: auto; }
+}
+
+.intro-active .intro {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: #080a10;
+  touch-action: none;
+}
+
+@property --intro-opening {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+.intro-playing .intro {
+  --intro-duration: 2400ms;
+  animation: intro-backdrop var(--intro-duration) linear both;
+}
+
+.intro-playing .intro::before,
+.intro-playing .intro::after {
+  position: absolute;
+  content: "";
+}
+
+.intro-playing .intro::before {
+  top: 50%;
+  left: 50%;
+  width: 220vmax;
+  height: 220vmax;
+  background: radial-gradient(circle closest-side, #fff 77%, #fff0);
+  animation: intro-circle var(--intro-duration) linear both;
+}
+
+.intro-playing .intro::after {
+  inset: 0;
+  background: #fff;
+  mask-image: radial-gradient(circle farthest-corner,
+    transparent max(0%, calc(var(--intro-opening) - 22%)),
+    #000 var(--intro-opening));
+  animation: intro-reveal var(--intro-duration) linear both;
+}
+
+@keyframes intro-backdrop {
+  0%, 66% { background-color: #080a10; }
+  67%, 100% { background-color: transparent; }
+}
+
+@keyframes intro-circle {
+  0% { transform: translate(-50%, -50%) scale(.012); opacity: 0; }
+  7% { opacity: 1; }
+  38%, 49% { transform: translate(-50%, -50%) scale(.057); animation-timing-function: cubic-bezier(.55, .01, .82, .37); }
+  66% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  67%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+@keyframes intro-reveal {
+  0%, 65% { opacity: 0; }
+  66%, 69% { opacity: 1; --intro-opening: 0%; }
+  100% { opacity: 1; --intro-opening: 122%; }
+}
+
 .scene {
   position: relative;
   display: grid;
