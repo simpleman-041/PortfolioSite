@@ -1,9 +1,35 @@
 {
   "profile": {
     "name": "Dai Saito",
-    "nameJa": "齋藤 大",
+    "nameJa": "斎藤 大",
     "role": "Web Developer",
-    "links": [],
+    "links": [
+      {
+        "label": "Discord",
+        "url": "http://discord.com/users/547346301885480970",
+        "icon": "img/web/icon-discord.webp"
+      },
+      {
+        "label": "LINE",
+        "url": "https://line.me/ti/p/RnqMBVtISf",
+        "icon": "img/web/icon-line.webp"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/simpleman-041",
+        "icon": "img/web/icon-github.webp"
+      },
+      {
+        "label": "Gmail",
+        "contact": "email",
+        "icon": "img/web/icon-gmail.webp"
+      },
+      {
+        "label": "Brawl Stars",
+        "url": "https://supercell.com/brawlstars/ja/",
+        "icon": "img/web/icon-brawlstars.webp"
+      }
+    ],
     "details": [
       {
         "label": "所属",
@@ -19,9 +45,9 @@
       }
     ],
     "bio": [
-      "分野を問わず、課題の解決や効率化のための仕組みを考えることが好きな学部生です。",
+      "分野を問わず、課題を解決したり、作業を効率化したりする仕組みを考えるのが好きな学部生です。",
       "個人開発を中心に、ハッカソンや大学でのチーム開発にも取り組んでいます。",
-      "日々技術を学ぶとともに、課題発見力や創造力、コミュニケーション力など、AI時代だからこそ求められる人間力を磨き、技術を通じて新たな価値を生み出せる人材を目指しています。"
+      "技術を学びながら、AI時代に求められる課題発見力や創造力、コミュニケーション力も磨いています。身につけた力を生かし、技術を通じて新たな価値を生み出せる人材を目指しています。"
     ],
     "photos": [
       {
@@ -66,7 +92,7 @@
       {
         "position": "portrait",
         "src": "img/web/dai_selfie_trim.webp",
-        "alt": "齋藤 大のポートレート"
+        "alt": "斉藤 大のポートレート"
       },
       {
         "position": "shell",
@@ -88,16 +114,21 @@
       "description": "積読している本を登録し、興味や進捗に応じて簡単に次に読みたい本が見つけられるアプリです。",
       "image": "img/web/yondoku.webp",
       "alt": "Yondoku の書籍一覧画面",
-      "links": [],
+      "links": [
+        {
+          "label": "デモを開く",
+          "url": "https://yondoku.onrender.com/"
+        },
+        {
+          "label": "GitHubで見る",
+          "url": "https://github.com/simpleman-041/BookPicker"
+        }
+      ],
       "category": "WEB APP/ PERSONAL PROJECT",
       "tags": [
         "C#",
         "HTML/CSS",
         "JavaScript"
-      ],
-      "buttons": [
-        "デモを開く",
-        "GitHubで見る"
       ],
       "number": "01"
     },
@@ -107,14 +138,16 @@
       "description": "記録としてシンプルであるかつ、必要十分な機能を備えたC#による読書記録アプリです。",
       "image": "img/web/donetetris.webp",
       "alt": "DoneTetris のタスク管理画面",
-      "links": [],
+      "links": [
+        {
+          "label": "GitHubで見る",
+          "url": "https://github.com/simpleman-041/project-donetetris"
+        }
+      ],
       "category": "WEB APP/ PERSONAL PROJECT",
       "tags": [
         "C#",
         "WPF"
-      ],
-      "buttons": [
-        "GitHubで見る"
       ],
       "number": "02"
     },
@@ -122,18 +155,25 @@
       "name": "BusFactorAPI",
       "subtitle": "プロジェクトの属人化リスクを計測",
       "description": "既存研究を参考に、何人の主要開発者が離脱するとプロジェクトが崩壊するかを推定するAPIです。",
-      "image": "img/web/busfactor.webp",
+      "image": "img/web/busfactor-api.webp",
       "alt": "BusFactorAPI の操作画面",
-      "links": [],
+      "links": [
+        {
+          "label": "デモを開く",
+          "url": "https://busfactor-api.onrender.com/docs"
+        },
+        {
+          "label": "GitHubで見る",
+          "url": "https://github.com/simpleman-041/project-busfactor-api"
+        }
+      ],
       "category": "WEB API/ PERSONAL PROJECT",
       "tags": [
         "Python",
         "FastAPI"
       ],
-      "buttons": [
-        "GitHubで見る"
-      ],
-      "number": "03"
+      "number": "03",
+      "imageLayout": "portrait"
     },
     {
       "name": "ZANRITSU",
@@ -141,14 +181,16 @@
       "description": "侍×リズムゲームをテーマに作成。TrackJob様主催のハッカソンでの作品です。",
       "image": "img/web/finale-combo.webp",
       "alt": "ZANRITSU のプレイ画面",
-      "links": [],
+      "links": [
+        {
+          "label": "GitHubで見る",
+          "url": "https://github.com/simpleman-041/team-rhythm-game"
+        }
+      ],
       "category": "GAME/ TEAM PROJECT",
       "tags": [
         "Python",
         "FastAPI"
-      ],
-      "buttons": [
-        "GitHubで見る"
       ],
       "number": "04"
     },
@@ -158,15 +200,17 @@
       "description": "自治体の備蓄管理業務を支援するWebアプリケーション。チーム内でPMを担当しました。",
       "image": "img/web/shinagawa_system.webp",
       "alt": "地図に災害情報を表示したシステム画面",
-      "links": [],
+      "links": [
+        {
+          "label": "GitHubで見る",
+          "url": "https://github.com/simpleman-041/shinagawa-stockpile-management"
+        }
+      ],
       "category": "WEB APP/ UNIVERSITY PROJECT",
       "tags": [
         "PM",
         "業務分析",
         "要件定義"
-      ],
-      "buttons": [
-        "GitHubで見る"
       ],
       "number": "05"
     }

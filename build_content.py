@@ -1,83 +1,202 @@
 """Regenerate the no-JavaScript HTML snapshot from content.json."""
+
 import argparse
 import json
 import re
-from html import escape as e
+from html import escape
 from pathlib import Path
-from urllib.parse import urlsplit
+from textwrap import indent
+from urllib.parse import quote, urlsplit
 
-def safe_url(s):
-    if not isinstance(s, str):
-        return ''
+
+def safe_url(raw):
+    if not isinstance(raw, str):
+        return ""
     try:
-        u = urlsplit(s.strip())
-        return s.strip() if u.scheme.lower() in ('http', 'https') and u.hostname else ''
+        url = urlsplit(raw.strip())
+        return raw.strip() if url.scheme.lower() in ("http", "https") and url.hostname else ""
     except ValueError:
-        return ''
+        return ""
+
+
+def gmail_compose_url(email):
+    if not isinstance(email, str) or not re.fullmatch(r'[^\s<>@]+@[^\s<>@]+', email):
+        return ""
+    return "https://mail.google.com/mail/u/0/?tf=cm&to=" + quote(email, safe="")
+
 
 def make_image(src, alt):
-    assert re.fullmatch(r'img/[\w./-]+', src) and '..' not in src.split('/')
-    return f'<img src="{e(src)}" alt="{e(alt)}" loading="lazy" decoding="async">'
+    assert re.fullmatch(r"img/[\w./-]+", src) and ".." not in src.split("/")
+    return f'<img src="{escape(src)}" alt="{escape(alt)}" loading="lazy" decoding="async">'
 
-def render_links(links, placeholder=()):
-    a = [f'<a class="external-link" href="{e(u)}">{e(v["label"])}</a>'
-         for v in links if (u := safe_url(v["url"]))]
-    return ''.join(a) if a else ''.join(
-        f'<span class="external-link pending-link" role="link" aria-disabled="true" title="リンク先は未設定">{e(s)}</span>'
-        for s in placeholder)
 
-def mark_snapshot(markup, data):
-    q=data['profile']; c=data['contact']
-    def value(s): return e(s)
-    photos=[]
-    for p in q["photos"]:
-        pic = make_image(p["src"], p["alt"])
-        cap = '<figcaption lang="en">' + e(p["caption"]) + '</figcaption>' if p.get("caption") else ""
-        photos.append(f'<figure class="collage-{e(p["position"])}">{pic}{cap}</figure>')
-    cards=[]
-    for p in data["projects"]:
-        title=f'<span class="project-name">{e(p["name"])}</span>'
-        if p["subtitle"]: title+=f'<span class="project-subtitle">―{e(p["subtitle"])}</span>'
-        labels=f'<span class="project-number">{e(p["number"])}</span><span class="project-category">{e(p["category"])}</span>'
-        tag=''.join(f'<li>{e(x)}</li>' for x in p['tags'])
-        img=make_image(p['image'],p['alt'])
-        links=render_links(p['links'],p['buttons'])
-        cards.append(f'<article class="project"><div class="project-layout content-width"><div class="project-copy"><p class="project-label">{labels}</p><h3 class="project-title">{title}</h3><p class="project-description">{e(p["description"])}</p><ul class="project-tags">{tag}</ul><div class="project-links">{links}</div></div><div class="project-picture">{img}</div></div></article>')
-    email=c.get('email','')
-    email_html=(f'<a class="email-pill" href="mailto:{e(email)}">{e(email)}</a>'
-                if re.fullmatch(r'[^\s<>]+@[^\s<>]+',email)
-                else '<span class="email-pill">メール連絡先は準備中</span>')
-    fields={
-      'profile-title':value(q['name']), 'profile-role':value(q['role']),
-      'profile-links':render_links(q['links']), 'about-name-en':value(q.get('aboutNameEn',q['name'])),
-      'about-name':value(q['nameJa']), 'about-photos':''.join(photos),
-      'about-details':''.join(f'<div><dt>{e(x["label"])}</dt><dd>{e(x["value"])}</dd></div>' for x in q['details']),
-      'about-bio':''.join('<p>'+e(x)+'</p>' for x in q['bio']),
-      'project-list':''.join(cards), 'contact-message':value(c['message']),
-      'contact-email':email_html,
-    }
-    for id,body in fields.items():
-        b=f'<!-- snapshot:{id} -->'; t=f'<!-- /snapshot:{id} -->'
-        a,n=re.subn(re.escape(b)+r'[\s\S]*?'+re.escape(t),lambda _:b+body+t,markup,count=1)
-        if not n:
-            pattern=r'(<([\w-]+)\b[^>]*\bid="'+re.escape(id)+r'"[^>]*>)(</\2>)'
-            a,n=re.subn(pattern,lambda m:m[1]+b+body+t+m[3],markup,count=1)
-        assert n==1,id
-        markup=a
-    display_links=bool(fields['profile-links'])
-    for id,hidden in [('profile-links',not display_links),('profile-placeholder-icons',display_links)]:
-        markup=re.sub(r'<[^>]*\bid="'+id+r'"[^>]*>',lambda m:re.sub(r'\s+hidden(?=\s|>)','',m[0])[:-1]+(' hidden>' if hidden else '>'),markup,count=1)
-    markup=re.sub(r'\s*<noscript>.*?</noscript>','',markup)
+def render_links(links, email=None, *, icons=False):
+    anchors = []
+    for link in links:
+        url = gmail_compose_url(email) if link.get("contact") == "email" else safe_url(link.get("url"))
+        if url:
+            label = escape(link["label"])
+            if icons and link.get("icon"):
+                image = make_image(link["icon"], link["label"])
+                anchors.append(f'<a class="external-link service-icon" href="{escape(url)}" title="{label}">{image}</a>')
+            else:
+                anchors.append(f'<a class="external-link" href="{escape(url)}">{label}</a>')
+    return "\n".join(anchors)
+
+
+def render_photos(photos):
+    figures = []
+    for photo in photos:
+        lines = [
+            f'<figure class="collage-{escape(photo["position"])}">',
+            f'  {make_image(photo["src"], photo["alt"])}',
+        ]
+        if photo.get("caption"):
+            lines.append(f'  <figcaption lang="en">{escape(photo["caption"])}</figcaption>')
+        lines.append("</figure>")
+        figures.append("\n".join(lines))
+    return "\n".join(figures)
+
+
+def render_details(details):
+    rows = []
+    for detail in details:
+        value = escape(detail["value"]).replace("\n", "&#10;")
+        rows.append("\n".join((
+            "<div>",
+            f'  <dt>{escape(detail["label"])}</dt>',
+            f'  <dd>{value}</dd>',
+            "</div>",
+        )))
+    return "\n".join(rows)
+
+
+def render_projects(projects):
+    cards = []
+    for project in projects:
+        title = f'<span class="project-name">{escape(project["name"])}</span>'
+        if project["subtitle"]:
+            title += f'<span class="project-subtitle">―{escape(project["subtitle"])}</span>'
+
+        tags = "\n".join(f"<li>{escape(tag)}</li>" for tag in project["tags"])
+        image = make_image(project["image"], project["alt"])
+        links = render_links(project["links"])
+        hidden = "" if links else " hidden"
+        picture_class = "project-picture portrait" if project.get("imageLayout") == "portrait" else "project-picture"
+
+        lines = [
+            '<article class="project">',
+            '  <div class="project-layout content-width">',
+            '    <div class="project-copy">',
+            '      <p class="project-label">',
+            f'        <span class="project-number">{escape(project["number"])}</span>',
+            f'        <span class="project-category">{escape(project["category"])}</span>',
+            '      </p>',
+            f'      <h3 class="project-title">{title}</h3>',
+            f'      <p class="project-description">{escape(project["description"])}</p>',
+            '      <ul class="project-tags">',
+            indent(tags, "        "),
+            '      </ul>',
+            f'      <div class="project-links"{hidden}>',
+            indent(links, "        "),
+            '      </div>',
+            '    </div>',
+            f'    <div class="{picture_class}">',
+            f'      {image}',
+            '    </div>',
+            '  </div>',
+            '</article>',
+        ]
+        cards.append("\n".join(line for line in lines if line))
+    return "\n\n".join(cards)
+
+
+def replace_snapshot(markup, field, body):
+    opening = f"<!-- snapshot:{field} -->"
+    closing = f"<!-- /snapshot:{field} -->"
+    markers = re.escape(opening) + r".*?" + re.escape(closing)
+
+    # Standalone markers take their indentation from index.html. Inline
+    # markers preserve the whitespace of headings and other text.
+    def block(match):
+        padding = match[1]
+        lines = [padding + opening]
+        if body:
+            lines.append(indent(body, padding))
+        lines.append(padding + closing)
+        return "\n".join(lines)
+
+    markup, count = re.subn(r"^([ \t]*)" + markers, block, markup, count=1, flags=re.M | re.S)
+    if count:
+        return markup
+
+    inline = opening + body + closing
+    markup, count = re.subn(markers, lambda _: inline, markup, count=1, flags=re.S)
+    if not count:
+        empty_element = r'(<([\w-]+)\b[^>]*\bid="' + re.escape(field) + r'"[^>]*>)(</\2>)'
+        markup, count = re.subn(
+            empty_element,
+            lambda match: match[1] + inline + match[3],
+            markup,
+            count=1,
+        )
+    assert count == 1, field
     return markup
 
-if __name__=='__main__':
-    parser=argparse.ArgumentParser()
-    parser.add_argument('--check',action='store_true')
-    args=parser.parse_args()
-    root=Path(__file__).resolve().parent
-    page=root/'index.html'
-    original=page.read_text()
-    new=mark_snapshot(original,json.loads((root/'content.json').read_text()))
+
+def mark_snapshot(markup, data):
+    profile = data["profile"]
+    contact = data["contact"]
+    email = contact.get("email")
+    gmail_url = gmail_compose_url(email)
+    email_html = (
+        f'<a class="email-pill" href="{escape(gmail_url)}">{escape(email)}</a>'
+        if gmail_url
+        else '<span class="email-pill">メール連絡先は準備中</span>'
+    )
+
+    fields = {
+        "profile-title": escape(profile["name"]),
+        "profile-role": escape(profile["role"]),
+        "profile-links": render_links(profile["links"], email, icons=True),
+        "about-name-en": escape(profile.get("aboutNameEn", profile["name"])),
+        "about-name": escape(profile["nameJa"]),
+        "about-photos": render_photos(profile["photos"]),
+        "about-details": render_details(profile["details"]),
+        "about-bio": "\n".join(f"<p>{escape(paragraph)}</p>" for paragraph in profile["bio"]),
+        "project-list": render_projects(data["projects"]),
+        "contact-message": escape(contact["message"]).replace("\n", "&#10;"),
+        "contact-email": email_html,
+    }
+    for field, body in fields.items():
+        markup = replace_snapshot(markup, field, body)
+
+    profile_links_end = ">" if fields["profile-links"] else " hidden>"
+    markup = re.sub(
+        r'<[^>]*\bid="profile-links"[^>]*>',
+        lambda match: re.sub(r"\s+hidden(?=\s|>)", "", match[0])[:-1] + profile_links_end,
+        markup,
+        count=1,
+    )
+    return re.sub(r"\s*<noscript>.*?</noscript>", "", markup)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+
+    root = Path(__file__).resolve().parent
+    page = root / "index.html"
+    original = page.read_text()
+    content = json.loads((root / "content.json").read_text())
+    updated = mark_snapshot(original, content)
+
     if args.check:
-        if original!=new:raise SystemExit('index.htmlの保存版がcontent.jsonと一致しません。python build_content.py を実行してください。')
-    else:page.write_text(new)
+        if original != updated:
+            raise SystemExit(
+                "index.htmlの保存版がcontent.jsonと一致しません。"
+                "python build_content.py を実行してください。"
+            )
+    else:
+        page.write_text(updated)

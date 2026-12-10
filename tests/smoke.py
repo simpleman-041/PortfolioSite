@@ -4,7 +4,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import gettempdir
 from threading import Thread
+from urllib.parse import parse_qs, urlsplit
 import os
+import json
 
 from playwright.sync_api import sync_playwright
 
@@ -32,8 +34,21 @@ def opacity(locator):
     return float(locator.evaluate("element => getComputedStyle(element).opacity"))
 
 
-def glyph_alpha(page):
-    return page.locator(".sky-particles").evaluate("""canvas => {
+def gesture(page, mobile, delta):
+    if not mobile:
+        page.mouse.wheel(0, delta)
+        return
+    session = page.context.new_cdp_session(page)
+    for event, y in (("touchStart", 450), ("touchMove", 450 - delta)):
+        session.send("Input.dispatchTouchEvent", {
+            "type": event, "touchPoints": [{"x": 160, "y": y}],
+        })
+    session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    session.detach()
+
+
+def canvas_alpha(page, selector=".sky-particles"):
+    return page.locator(selector).evaluate("""canvas => {
       const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
       let alpha = 0;
       for (let index = 3; index < data.length; index += 4) alpha += data[index];
@@ -59,6 +74,11 @@ with sync_playwright() as playwright:
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(url, wait_until="domcontentloaded")
         page.wait_for_selector(".intro-active", state="attached")
+        assert page.locator(".intro").evaluate("""el => {
+          const light = getComputedStyle(el, "::before");
+          return light.animationDuration === "0.64s, 0.3s, 0.21s" &&
+            light.animationDelay === "0s, 1.44s, 1.53s";
+        }""")
         page.wait_for_selector("html:not(.intro-active)", state="attached")
         page.wait_for_load_state()
         page.evaluate("document.fonts.ready")
@@ -72,41 +92,122 @@ with sync_playwright() as playwright:
         page.screenshot(path=str(out / f"{prefix}-opening.png"))
 
         scroll(page, f"{height} * .375")
-        half = glyph_alpha(page)
+        assert opacity(page.locator(".sky-copy")) > .9
+        scroll(page, f"{height} * .75")
+        half = canvas_alpha(page)
         assert half > 0
-        scroll(page, f"{height} * .60")
-        assert 0 < glyph_alpha(page) < half
-        scroll(page, f"{height} * .76")
-        assert glyph_alpha(page) == 0
+        scroll(page, f"{height} * 1.20")
+        assert 0 < canvas_alpha(page) < half
+        scroll(page, f"{height} * 1.52")
+        assert canvas_alpha(page) == 0
         assert opacity(page.locator(".sky-copy")) == 0
         assert page.locator(".scroll-note").get_attribute("aria-hidden") == "true"
-        scroll(page, f"{height} * .375")
-        assert abs(glyph_alpha(page) - half) / half < .015
+        scroll(page, f"{height} * .75")
+        assert abs(canvas_alpha(page) - half) / half < .015
         scroll(page, "0")
         assert opacity(page.locator(".sky-copy")) == 1
 
-        page.get_by_role("link", name="SCROLL TO EXPLORE").click()
+        gesture(page, mobile, 100)
+        page.wait_for_function('Math.abs(document.querySelector("#profile").getBoundingClientRect().top) < 1')
         page.wait_for_function('document.querySelector(".coast").dataset.landed === "true"')
         page.wait_for_function('getComputedStyle(document.getElementById("profile-title")).opacity === "1"')
+        assert page.locator("#profile-links a").count() == 5
+        data = json.loads((root / "content.json").read_text(encoding="utf-8"))
+        for item in data["profile"]["links"]:
+            link = page.locator("#profile-links").get_by_role("link", name=item["label"], exact=True)
+            destination = item.get("url", page.locator(".email-pill").get_attribute("href"))
+            assert link.get_attribute("href") == destination
+            assert link.locator("img").evaluate("img => img.complete && img.naturalWidth > 0")
+            box = link.bounding_box()
+            assert min(box["width"], box["height"]) >= 44
+            # Keep the portfolio open while checking the navigation from a real click.
+            host = urlsplit(destination).netloc
+            page.route(f"**://{host}/**", lambda route: route.fulfill(status=204))
+            with page.expect_request(lambda req: req.is_navigation_request()) as navigation:
+                link.tap() if mobile else link.click()
+            actual = urlsplit(navigation.value.url)
+            assert (actual.netloc, actual.path, actual.query) == urlsplit(destination)[1:4]
         page.screenshot(path=str(out / f"{prefix}-coast.png"))
+        gesture(page, mobile, -100)
+        page.wait_for_function("scrollY === 0")
 
+        scroll(page, f"{end} - {height} * .45")
+        thin_sand = canvas_alpha(page, ".sandstorm")
         scroll(page, f"{end} - {height} * .25")
         assert page.locator(".sandstorm").get_attribute("data-active") == "true"
+        assert thin_sand < canvas_alpha(page, ".sandstorm")
         assert page.locator(".journey").get_attribute("data-arrived") == "false"
         page.screenshot(path=str(out / f"{prefix}-sand.png"))
         scroll(page, f"{end} - {height} * .55")
         assert page.locator(".sandstorm").get_attribute("data-active") == "false"
-        scroll(page, f"{end} - {height} * .25")
-        scroll(page, end)
+        scroll(page, 'document.querySelector("#profile").offsetTop')
+        gesture(page, mobile, 100)
+        page.wait_for_function('document.querySelector(".journey").dataset.arrived === "true"')
         page.wait_for_function('document.querySelector(".sandstorm").dataset.active === "false"')
         assert page.locator(".journey").get_attribute("data-arrived") == "true"
         assert opacity(page.locator(".flight-pin")) == 0
         assert opacity(page.locator("#about")) == 1
+        assert page.locator(".collage").get_attribute("data-photo-placement") == "playing"
+        photos = page.locator(".collage > figure")
+        assert opacity(photos.last) == 0
+        delays = photos.evaluate_all("photos => photos.map(photo => parseFloat(photo.style.getPropertyValue('--photo-delay')))")
+        assert len(delays) == 10
+        assert all(abs(end - start - 480) < .001 for start, end in zip(delays, delays[1:]))
+        assert photos.nth(7).evaluate("el => getComputedStyle(el).animationDuration") == "0.54s"
+        page.wait_for_selector('.collage[data-photo-placement="done"]', state="attached")
         assert page.evaluate("""Math.abs(document.querySelector(".collage-portrait").getBoundingClientRect().bottom
             - document.querySelector(".about-details").getBoundingClientRect().top) < 2""")
+        assert page.locator("#about-name").inner_text() == data["profile"]["nameJa"]
         page.screenshot(path=str(out / f"{prefix}-about.png"))
 
-        scroll(page, f"{bottom} - 260")
+        scroll(page, f"{end} - {height} * .55")
+        scroll(page, end)
+        assert page.locator(".collage").get_attribute("data-photo-placement") == "done"
+        assert opacity(photos.last) == 1
+        assert page.locator(".project-links").evaluate_all("rows => rows.map(row => row.querySelectorAll('a').length)") == [2, 1, 2, 1, 1]
+        scroll(page, 'document.getElementById("projects").getBoundingClientRect().top + scrollY')
+        pictures = page.locator(".project-picture")
+        assert pictures.first.evaluate("""el => {
+          const backing = getComputedStyle(el, "::before");
+          return backing.width === getComputedStyle(el).width &&
+            backing.height === getComputedStyle(el).height &&
+            Number(backing.zIndex) < Number(getComputedStyle(el.querySelector("img")).zIndex) &&
+            parseFloat(backing.borderTopLeftRadius) > 0;
+        }""")
+        busfactor = page.locator(".project-picture.portrait img")
+        busfactor.scroll_into_view_if_needed()
+        page.wait_for_function('document.querySelector(".project-picture.portrait img").naturalWidth === 794')
+        assert busfactor.evaluate("img => img.naturalHeight === 887 && getComputedStyle(img).aspectRatio === 'auto'")
+        assert page.locator(".project-links a").first.bounding_box()["height"] >= 44
+        first = pictures.first
+        first.scroll_into_view_if_needed()
+        if not mobile:
+            first.hover()
+            page.wait_for_function("""() => {
+              const picture = document.querySelector(".project-picture");
+              const offsets = style => new DOMMatrix(getComputedStyle(...style).transform);
+              return offsets([picture.querySelector("img")]).m41 < -10 &&
+                offsets([picture, "::before"]).m41 > 46;
+            }""")
+        scroll(page, 'document.getElementById("projects").getBoundingClientRect().top + scrollY')
+        page.screenshot(path=str(out / f"{prefix}-projects.png"))
+
+        scroll(page, 'document.getElementById("contact").getBoundingClientRect().top + scrollY')
+        compose = urlsplit(page.locator("a.email-pill").get_attribute("href"))
+        assert compose.netloc == "mail.google.com"
+        assert parse_qs(compose.query) == {"tf": ["cm"], "to": ["learnectproject@gmail.com"]}
+        assert page.locator(".contact-decor img").count() == 2
+        page.screenshot(path=str(out / f"{prefix}-contact.png"))
+
+        page.evaluate("""() => {
+          let start;
+          const root = document.documentElement;
+          new MutationObserver(() => {
+            if (root.classList.contains("wave-running")) start = performance.now();
+            else if (start) window.waveElapsed = performance.now() - start;
+          }).observe(root, { attributes: true, attributeFilter: ["class"] });
+        }""")
+        scroll(page, f"{bottom} - 140")
         if mobile:
             cdp = page.context.new_cdp_session(page)
             cdp.send("Input.dispatchTouchEvent", {
@@ -121,14 +222,30 @@ with sync_playwright() as playwright:
             page.mouse.wheel(0, 95)
         page.wait_for_selector(".wave-running", state="attached")
         assert page.locator("main").get_attribute("inert") is not None
-        page.wait_for_timeout(800)
+        page.wait_for_timeout(1150)
         page.screenshot(path=str(out / f"{prefix}-wave.png"))
         page.wait_for_selector("html:not(.wave-running)", state="attached")
-        assert page.evaluate("scrollY") == 0
+        assert 3150 <= page.evaluate("window.waveElapsed") <= 3500
+        assert page.locator("#profile").evaluate("el => Math.abs(el.getBoundingClientRect().top) < 2")
         assert page.evaluate("location.hash") == ""
-        assert opacity(page.locator(".sky-copy")) == 1
+        assert opacity(page.locator("#profile-title")) == 1
+        assert page.locator(".intro-active").count() == 0
         assert page.locator("main").get_attribute("inert") is None
-        assert page.locator("a.email-pill").get_attribute("href").startswith("mailto:")
+
+        # Large scrolls and a viewport change still leave the scene reversible.
+        page.set_viewport_size({"width": size[0] + 36, "height": size[1] - 64})
+        scroll(page, "0")
+        assert opacity(page.locator(".sky-copy")) == 1
+        page.reload(wait_until="load")
+        page.evaluate("document.fonts.ready")
+        page.wait_for_selector(".journey-enabled", state="attached")
+        assert page.locator(".intro-active").count() == 0
+        scroll(page, end)
+        page.wait_for_selector('.collage[data-photo-placement="playing"]', state="attached")
+        scroll(page, f"{end} - {height} * .55")
+        scroll(page, end)
+        assert page.locator(".collage").get_attribute("data-photo-placement") == "done"
+        assert opacity(photos.last) == 1
         assert not errors, errors
         print(f"PASS {prefix}: opening, reversible glyphs and dust, aligned About, wave and return")
         page.close()

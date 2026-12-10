@@ -8,7 +8,12 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Monomakh&amp;family=Montserrat:wght@300..700&amp;family=Pacifico&amp;family=Zen+Old+Mincho:wght@400;700&amp;display=swap">
+    <link
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Monomakh&amp;family=Montserrat:wght@300..700&amp;family=Pacifico&amp;family=Zen+Old+Mincho:wght@400;700&amp;display=swap"
+    >
     <script src="motion.js"></script>
     <script src="portfolio.js" type="module"></script>
     <script src="journey.js" defer></script>
@@ -19,30 +24,43 @@
       <div class="journey" id="journey">
         <div id="profile" class="profile-anchor" tabindex="-1"></div>
         <div class="flight-pin">
-      <section class="scene sky" aria-labelledby="sky-title">
-        <canvas class="sky-particles" aria-hidden="true"></canvas>
-        <div class="sky-copy">
-          <div class="hero-labels" lang="en"><span class="hero-dissolve">Aspiring Software Engineer</span><span class="hero-dissolve">Portfolio</span></div>
-          <h1 id="sky-title" lang="en" tabindex="-1"><span class="hero-dissolve">Keep</span> <span class="hero-dissolve">looking up</span></h1>
-          <span class="hero-year hero-dissolve" lang="en">’27</span>
-        </div>
-        <a class="scroll-note" href="#profile" lang="en"><span class="scroll-caption hero-dissolve">SCROLL TO EXPLORE</span> <span class="hero-dissolve" aria-hidden="true">↓</span></a>
-      </section>
+          <section class="scene sky" aria-labelledby="sky-title">
+            <canvas class="sky-particles" aria-hidden="true"></canvas>
+            <div class="sky-copy">
+              <div class="hero-labels" lang="en">
+                <span class="hero-dissolve">Aspiring Software Engineer</span>
+                <span class="hero-dissolve">Portfolio</span>
+              </div>
+              <h1 id="sky-title" lang="en" tabindex="-1"><span class="hero-dissolve">Keep</span> <span class="hero-dissolve">looking up</span></h1>
+              <span class="hero-year hero-dissolve" lang="en">’27</span>
+            </div>
+            <a class="scroll-note" href="#profile" lang="en"><span class="scroll-caption hero-dissolve">SCROLL TO EXPLORE</span> <span class="hero-dissolve" aria-hidden="true">↓</span></a>
+          </section>
 
-      <div class="cloud-flight" aria-hidden="true">
-        <div class="cloud cloud-far cloud-a"></div><div class="cloud cloud-far cloud-b"></div>
-        <div class="cloud cloud-mid cloud-a"></div><div class="cloud cloud-mid cloud-b"></div>
-        <div class="cloud cloud-near cloud-a"></div><div class="cloud cloud-near cloud-b"></div>
-        <div class="cloud-inside"></div>
-      </div>
-      <section class="scene coast" aria-labelledby="profile-title">
-        <div class="coast-copy">
-          <h2 id="profile-title" lang="en"><!-- snapshot:profile-title -->Dai Saito<!-- /snapshot:profile-title --></h2>
-          <p id="profile-role"><!-- snapshot:profile-role -->Web Developer<!-- /snapshot:profile-role --></p>
-          <nav id="profile-links" class="profile-links" aria-label="外部リンク" hidden><!-- snapshot:profile-links --><!-- /snapshot:profile-links --></nav>
-          <div id="profile-placeholder-icons" class="profile-placeholder-icons" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-        </div>
-      </section>
+          <div class="cloud-flight" aria-hidden="true">
+            <div class="cloud cloud-far cloud-a"></div>
+            <div class="cloud cloud-far cloud-b"></div>
+            <div class="cloud cloud-mid cloud-a"></div>
+            <div class="cloud cloud-mid cloud-b"></div>
+            <div class="cloud cloud-near cloud-a"></div>
+            <div class="cloud cloud-near cloud-b"></div>
+            <div class="cloud-inside"></div>
+          </div>
+          <section class="scene coast" aria-labelledby="profile-title">
+            <div class="coast-copy">
+              <h2 id="profile-title" lang="en"><!-- snapshot:profile-title -->Dai Saito<!-- /snapshot:profile-title --></h2>
+              <p id="profile-role"><!-- snapshot:profile-role -->Web Developer<!-- /snapshot:profile-role --></p>
+              <nav id="profile-links" class="profile-links" aria-label="外部リンク">
+                <!-- snapshot:profile-links -->
+                <a class="external-link service-icon" href="http://discord.com/users/547346301885480970" title="Discord"><img src="img/web/icon-discord.webp" alt="Discord" loading="lazy" decoding="async"></a>
+                <a class="external-link service-icon" href="https://line.me/ti/p/RnqMBVtISf" title="LINE"><img src="img/web/icon-line.webp" alt="LINE" loading="lazy" decoding="async"></a>
+                <a class="external-link service-icon" href="https://github.com/simpleman-041" title="GitHub"><img src="img/web/icon-github.webp" alt="GitHub" loading="lazy" decoding="async"></a>
+                <a class="external-link service-icon" href="https://mail.google.com/mail/u/0/?tf=cm&amp;to=learnectproject%40gmail.com" title="Gmail"><img src="img/web/icon-gmail.webp" alt="Gmail" loading="lazy" decoding="async"></a>
+                <a class="external-link service-icon" href="https://supercell.com/brawlstars/ja/" title="Brawl Stars"><img src="img/web/icon-brawlstars.webp" alt="Brawl Stars" loading="lazy" decoding="async"></a>
+                <!-- /snapshot:profile-links -->
+              </nav>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -51,30 +69,213 @@
       <div class="sand">
         <section id="about" class="about content-width" aria-labelledby="about-title">
           <h2 id="about-title" class="section-title" lang="en">About</h2>
-          <div id="about-photos" class="collage"><!-- snapshot:about-photos --><figure class="collage-training"><img src="img/web/training.webp" alt="トレーニングの様子" loading="lazy" decoding="async"><figcaption lang="en">Training</figcaption></figure><figure class="collage-cycling"><img src="img/web/roadbike.webp" alt="夕暮れの遊歩道に停めたロードバイク" loading="lazy" decoding="async"><figcaption lang="en">Cycling</figcaption></figure><figure class="collage-volunteer"><img src="img/web/volunteer.webp" alt="ボランティア活動の様子" loading="lazy" decoding="async"><figcaption lang="en">Volunteer</figcaption></figure><figure class="collage-cooking"><img src="img/web/image.webp" alt="鍋で調理している料理" loading="lazy" decoding="async"><figcaption lang="en">Cooking</figcaption></figure><figure class="collage-game"><img src="img/web/master.webp" alt="" loading="lazy" decoding="async"></figure><figure class="collage-flight"><img src="img/web/flight.webp" alt="" loading="lazy" decoding="async"></figure><figure class="collage-dog"><img src="img/web/cute_dog.webp" alt="靴のそばにいる犬" loading="lazy" decoding="async"></figure><figure class="collage-portrait"><img src="img/web/dai_selfie_trim.webp" alt="齋藤 大のポートレート" loading="lazy" decoding="async"></figure><figure class="collage-shell"><img src="img/web/shells.webp" alt="" loading="lazy" decoding="async"></figure><figure class="collage-stone"><img src="img/web/stone.webp" alt="" loading="lazy" decoding="async"></figure><!-- /snapshot:about-photos --></div>
+          <div id="about-photos" class="collage" data-photo-placement="pending">
+            <!-- snapshot:about-photos -->
+            <figure class="collage-training">
+              <img src="img/web/training.webp" alt="トレーニングの様子" loading="lazy" decoding="async">
+              <figcaption lang="en">Training</figcaption>
+            </figure>
+            <figure class="collage-cycling">
+              <img src="img/web/roadbike.webp" alt="夕暮れの遊歩道に停めたロードバイク" loading="lazy" decoding="async">
+              <figcaption lang="en">Cycling</figcaption>
+            </figure>
+            <figure class="collage-volunteer">
+              <img src="img/web/volunteer.webp" alt="ボランティア活動の様子" loading="lazy" decoding="async">
+              <figcaption lang="en">Volunteer</figcaption>
+            </figure>
+            <figure class="collage-cooking">
+              <img src="img/web/image.webp" alt="鍋で調理している料理" loading="lazy" decoding="async">
+              <figcaption lang="en">Cooking</figcaption>
+            </figure>
+            <figure class="collage-game">
+              <img src="img/web/master.webp" alt="" loading="lazy" decoding="async">
+            </figure>
+            <figure class="collage-flight">
+              <img src="img/web/flight.webp" alt="" loading="lazy" decoding="async">
+            </figure>
+            <figure class="collage-dog">
+              <img src="img/web/cute_dog.webp" alt="靴のそばにいる犬" loading="lazy" decoding="async">
+            </figure>
+            <figure class="collage-portrait">
+              <img src="img/web/dai_selfie_trim.webp" alt="斉藤 大のポートレート" loading="lazy" decoding="async">
+            </figure>
+            <figure class="collage-shell">
+              <img src="img/web/shells.webp" alt="" loading="lazy" decoding="async">
+            </figure>
+            <figure class="collage-stone">
+              <img src="img/web/stone.webp" alt="" loading="lazy" decoding="async">
+            </figure>
+            <!-- /snapshot:about-photos -->
+          </div>
           <div class="about-copy">
             <div class="about-identity">
               <p id="about-name-en" class="about-name-en" lang="en"><!-- snapshot:about-name-en -->Saito Dai<!-- /snapshot:about-name-en --></p>
-              <h3 id="about-name" class="about-name"><!-- snapshot:about-name -->齋藤 大<!-- /snapshot:about-name --></h3>
+              <h3 id="about-name" class="about-name"><!-- snapshot:about-name -->斎藤 大<!-- /snapshot:about-name --></h3>
             </div>
-            <dl id="about-details" class="about-details"><!-- snapshot:about-details --><div><dt>所属</dt><dd>文教大学情報学部
-情報システム学科/学部2年</dd></div><div><dt>関心</dt><dd>ソフトウェア設計・プロダクト開発
-業務改善・自動化</dd></div><div><dt>所在地</dt><dd>神奈川、日本</dd></div><!-- /snapshot:about-details --></dl>
-            <div id="about-bio" class="about-bio"><!-- snapshot:about-bio --><p>分野を問わず、課題の解決や効率化のための仕組みを考えることが好きな学部生です。</p><p>個人開発を中心に、ハッカソンや大学でのチーム開発にも取り組んでいます。</p><p>日々技術を学ぶとともに、課題発見力や創造力、コミュニケーション力など、AI時代だからこそ求められる人間力を磨き、技術を通じて新たな価値を生み出せる人材を目指しています。</p><!-- /snapshot:about-bio --></div>
+            <dl id="about-details" class="about-details">
+              <!-- snapshot:about-details -->
+              <div>
+                <dt>所属</dt>
+                <dd>文教大学情報学部&#10;情報システム学科/学部2年</dd>
+              </div>
+              <div>
+                <dt>関心</dt>
+                <dd>ソフトウェア設計・プロダクト開発&#10;業務改善・自動化</dd>
+              </div>
+              <div>
+                <dt>所在地</dt>
+                <dd>神奈川、日本</dd>
+              </div>
+              <!-- /snapshot:about-details -->
+            </dl>
+            <div id="about-bio" class="about-bio">
+              <!-- snapshot:about-bio -->
+              <p>分野を問わず、課題を解決したり、作業を効率化したりする仕組みを考えるのが好きな学部生です。</p>
+              <p>個人開発を中心に、ハッカソンや大学でのチーム開発にも取り組んでいます。</p>
+              <p>技術を学びながら、AI時代に求められる課題発見力や創造力、コミュニケーション力も磨いています。身につけた力を生かし、技術を通じて新たな価値を生み出せる人材を目指しています。</p>
+              <!-- /snapshot:about-bio -->
+            </div>
           </div>
         </section>
 
         <section id="projects" class="projects" aria-labelledby="projects-title">
           <h2 id="projects-title" class="section-title content-width" lang="en">PROJECT</h2>
-          <div id="project-list"><!-- snapshot:project-list --><article class="project"><div class="project-layout content-width"><div class="project-copy"><p class="project-label"><span class="project-number">01</span><span class="project-category">WEB APP/ PERSONAL PROJECT</span></p><h3 class="project-title"><span class="project-name">Yondoku</span><span class="project-subtitle">―積読管理を効率化する読書記録アプリ</span></h3><p class="project-description">積読している本を登録し、興味や進捗に応じて簡単に次に読みたい本が見つけられるアプリです。</p><ul class="project-tags"><li>C#</li><li>HTML/CSS</li><li>JavaScript</li></ul><div class="project-links"><span class="external-link pending-link" role="link" aria-disabled="true" title="リンク先は未設定">デモを開く</span><span class="external-link pending-link" role="link" aria-disabled="true" title="リンク先は未設定">GitHubで見る</span></div></div><div class="project-picture"><img src="img/web/yondoku.webp" alt="Yondoku の書籍一覧画面" loading="lazy" decoding="async"></div></div></article><article class="project"><div class="project-layout content-width"><div class="project-copy"><p class="project-label"><span class="project-number">02</span><span class="project-category">WEB APP/ PERSONAL PROJECT</span></p><h3 class="project-title"><span class="project-name">DoneTetris</span><span class="project-subtitle">―ゲーム型タスク管理アプリ</span></h3><p class="project-description">記録としてシンプルであるかつ、必要十分な機能を備えたC#による読書記録アプリです。</p><ul class="project-tags"><li>C#</li><li>WPF</li></ul><div class="project-links"><span class="external-link pending-link" role="link" aria-disabled="true" title="リンク先は未設定">GitHubで見る</span></div></div><div class="project-picture"><img src="img/web/donetetris.webp" alt="DoneTetris のタスク管理画面" loading="lazy" decoding="async"></div></div></article><article class="project"><div class="project-layout content-width"><div class="project-copy"><p class="project-label"><span class="project-number">03</span><span class="project-category">WEB API/ PERSONAL PROJECT</span></p><h3 class="project-title"><span class="project-name">BusFactorAPI</span><span class="project-subtitle">―プロジェクトの属人化リスクを計測</span></h3><p class="project-description">既存研究を参考に、何人の主要開発者が離脱するとプロジェクトが崩壊するかを推定するAPIです。</p><ul class="project-tags"><li>Python</li><li>FastAPI</li></ul><div class="project-links"><span class="external-link pending-link" role="link" aria-disabled="true" title="リンク先は未設定">GitHubで見る</span></div></div><div class="project-picture"><img src="img/web/busfactor.webp" alt="BusFactorAPI の操作画面" loading="lazy" decoding="async"></div></div></article><article class="project"><div class="project-layout content-width"><div class="project-copy"><p class="project-label"><span class="project-number">04</span><span class="project-category">GAME/ TEAM PROJECT</span></p><h3 class="project-title"><span class="project-name">ZANRITSU</span><span class="project-subtitle">―サムライをテーマにしたリズムゲーム</span></h3><p class="project-description">侍×リズムゲームをテーマに作成。TrackJob様主催のハッカソンでの作品です。</p><ul class="project-tags"><li>Python</li><li>FastAPI</li></ul><div class="project-links"><span class="external-link pending-link" role="link" aria-disabled="true" title="リンク先は未設定">GitHubで見る</span></div></div><div class="project-picture"><img src="img/web/finale-combo.webp" alt="ZANRITSU のプレイ画面" loading="lazy" decoding="async"></div></div></article><article class="project"><div class="project-layout content-width"><div class="project-copy"><p class="project-label"><span class="project-number">05</span><span class="project-category">WEB APP/ UNIVERSITY PROJECT</span></p><h3 class="project-title"><span class="project-name">品川区防災課を対象とした災害備蓄管理支援システム</span></h3><p class="project-description">自治体の備蓄管理業務を支援するWebアプリケーション。チーム内でPMを担当しました。</p><ul class="project-tags"><li>PM</li><li>業務分析</li><li>要件定義</li></ul><div class="project-links"><span class="external-link pending-link" role="link" aria-disabled="true" title="リンク先は未設定">GitHubで見る</span></div></div><div class="project-picture"><img src="img/web/shinagawa_system.webp" alt="地図に災害情報を表示したシステム画面" loading="lazy" decoding="async"></div></div></article><!-- /snapshot:project-list --></div>
+          <div id="project-list">
+            <!-- snapshot:project-list -->
+            <article class="project">
+              <div class="project-layout content-width">
+                <div class="project-copy">
+                  <p class="project-label">
+                    <span class="project-number">01</span>
+                    <span class="project-category">WEB APP/ PERSONAL PROJECT</span>
+                  </p>
+                  <h3 class="project-title"><span class="project-name">Yondoku</span><span class="project-subtitle">―積読管理を効率化する読書記録アプリ</span></h3>
+                  <p class="project-description">積読している本を登録し、興味や進捗に応じて簡単に次に読みたい本が見つけられるアプリです。</p>
+                  <ul class="project-tags">
+                    <li>C#</li>
+                    <li>HTML/CSS</li>
+                    <li>JavaScript</li>
+                  </ul>
+                  <div class="project-links">
+                    <a class="external-link" href="https://yondoku.onrender.com/">デモを開く</a>
+                    <a class="external-link" href="https://github.com/simpleman-041/BookPicker">GitHubで見る</a>
+                  </div>
+                </div>
+                <div class="project-picture">
+                  <img src="img/web/yondoku.webp" alt="Yondoku の書籍一覧画面" loading="lazy" decoding="async">
+                </div>
+              </div>
+            </article>
+
+            <article class="project">
+              <div class="project-layout content-width">
+                <div class="project-copy">
+                  <p class="project-label">
+                    <span class="project-number">02</span>
+                    <span class="project-category">WEB APP/ PERSONAL PROJECT</span>
+                  </p>
+                  <h3 class="project-title"><span class="project-name">DoneTetris</span><span class="project-subtitle">―ゲーム型タスク管理アプリ</span></h3>
+                  <p class="project-description">記録としてシンプルであるかつ、必要十分な機能を備えたC#による読書記録アプリです。</p>
+                  <ul class="project-tags">
+                    <li>C#</li>
+                    <li>WPF</li>
+                  </ul>
+                  <div class="project-links">
+                    <a class="external-link" href="https://github.com/simpleman-041/project-donetetris">GitHubで見る</a>
+                  </div>
+                </div>
+                <div class="project-picture">
+                  <img src="img/web/donetetris.webp" alt="DoneTetris のタスク管理画面" loading="lazy" decoding="async">
+                </div>
+              </div>
+            </article>
+
+            <article class="project">
+              <div class="project-layout content-width">
+                <div class="project-copy">
+                  <p class="project-label">
+                    <span class="project-number">03</span>
+                    <span class="project-category">WEB API/ PERSONAL PROJECT</span>
+                  </p>
+                  <h3 class="project-title"><span class="project-name">BusFactorAPI</span><span class="project-subtitle">―プロジェクトの属人化リスクを計測</span></h3>
+                  <p class="project-description">既存研究を参考に、何人の主要開発者が離脱するとプロジェクトが崩壊するかを推定するAPIです。</p>
+                  <ul class="project-tags">
+                    <li>Python</li>
+                    <li>FastAPI</li>
+                  </ul>
+                  <div class="project-links">
+                    <a class="external-link" href="https://busfactor-api.onrender.com/docs">デモを開く</a>
+                    <a class="external-link" href="https://github.com/simpleman-041/project-busfactor-api">GitHubで見る</a>
+                  </div>
+                </div>
+                <div class="project-picture portrait">
+                  <img src="img/web/busfactor-api.webp" alt="BusFactorAPI の操作画面" loading="lazy" decoding="async">
+                </div>
+              </div>
+            </article>
+
+            <article class="project">
+              <div class="project-layout content-width">
+                <div class="project-copy">
+                  <p class="project-label">
+                    <span class="project-number">04</span>
+                    <span class="project-category">GAME/ TEAM PROJECT</span>
+                  </p>
+                  <h3 class="project-title"><span class="project-name">ZANRITSU</span><span class="project-subtitle">―サムライをテーマにしたリズムゲーム</span></h3>
+                  <p class="project-description">侍×リズムゲームをテーマに作成。TrackJob様主催のハッカソンでの作品です。</p>
+                  <ul class="project-tags">
+                    <li>Python</li>
+                    <li>FastAPI</li>
+                  </ul>
+                  <div class="project-links">
+                    <a class="external-link" href="https://github.com/simpleman-041/team-rhythm-game">GitHubで見る</a>
+                  </div>
+                </div>
+                <div class="project-picture">
+                  <img src="img/web/finale-combo.webp" alt="ZANRITSU のプレイ画面" loading="lazy" decoding="async">
+                </div>
+              </div>
+            </article>
+
+            <article class="project">
+              <div class="project-layout content-width">
+                <div class="project-copy">
+                  <p class="project-label">
+                    <span class="project-number">05</span>
+                    <span class="project-category">WEB APP/ UNIVERSITY PROJECT</span>
+                  </p>
+                  <h3 class="project-title"><span class="project-name">品川区防災課を対象とした災害備蓄管理支援システム</span></h3>
+                  <p class="project-description">自治体の備蓄管理業務を支援するWebアプリケーション。チーム内でPMを担当しました。</p>
+                  <ul class="project-tags">
+                    <li>PM</li>
+                    <li>業務分析</li>
+                    <li>要件定義</li>
+                  </ul>
+                  <div class="project-links">
+                    <a class="external-link" href="https://github.com/simpleman-041/shinagawa-stockpile-management">GitHubで見る</a>
+                  </div>
+                </div>
+                <div class="project-picture">
+                  <img src="img/web/shinagawa_system.webp" alt="地図に災害情報を表示したシステム画面" loading="lazy" decoding="async">
+                </div>
+              </div>
+            </article>
+            <!-- /snapshot:project-list -->
+          </div>
         </section>
 
         <section id="contact" class="contact content-width" aria-labelledby="contact-title">
+          <div class="contact-decor" aria-hidden="true">
+            <img src="img/web/shells.webp" alt="" loading="lazy" decoding="async">
+            <img src="img/web/stone.webp" alt="" loading="lazy" decoding="async">
+          </div>
           <h2 id="contact-title" class="section-title" lang="en">Let's Talk!</h2>
-          <p id="contact-message"><!-- snapshot:contact-message -->なんでも話しましょう！
-分野関わらず、情熱を注げるものがあれば
-ぜひ気軽に声をかけて下さい。<!-- /snapshot:contact-message --></p>
-          <div id="contact-email"><!-- snapshot:contact-email --><a class="email-pill" href="mailto:learnectproject@gmail.com">learnectproject@gmail.com</a><!-- /snapshot:contact-email --></div>
+          <p id="contact-message"><!-- snapshot:contact-message -->なんでも話しましょう！&#10;分野関わらず、情熱を注げるものがあれば&#10;ぜひ気軽に声をかけて下さい。<!-- /snapshot:contact-message --></p>
+          <div id="contact-email">
+            <!-- snapshot:contact-email -->
+            <a class="email-pill" href="https://mail.google.com/mail/u/0/?tf=cm&amp;to=learnectproject%40gmail.com">learnectproject@gmail.com</a>
+            <!-- /snapshot:contact-email -->
+          </div>
           <p class="ending-note" lang="en">Keep Scrolling <span aria-hidden="true">↓</span></p>
           <a class="return-profile" href="#profile">プロフィールに戻る</a>
         </section>

@@ -1,28 +1,68 @@
+import base64
+import json
+import re
+import zipfile
 from pathlib import Path
-import base64,json,re,zipfile
+
 from build_content import mark_snapshot
-root=Path(__file__).resolve().parent
-out=root.parent
+
+
+root = Path(__file__).resolve().parent
+out = root.parent
+
+
 def data(path):
- p=root/path
- return 'data:image/webp;base64,'+base64.b64encode(p.read_bytes()).decode('ascii')
-s=(root/'index.html').read_text()
-css=(root/'styles.css').read_text()
-css=re.sub(r'url\("(img/web/[^"]+)"\)',lambda m:'url("'+data(m[1])+'")',css)
-content=json.loads((root/'content.json').read_text())
-s=mark_snapshot(s,content)
-s=re.sub(r'src="(img/web/[^"]+)"',lambda m:'src="'+data(m[1])+'"',s)
-s=s.replace('<link rel="stylesheet" href="styles.css">','<style>\n'+css+'\n</style>')
-s=s.replace('<script src="motion.js"></script>','<script>\n'+(root/'motion.js').read_text()+'\n</script>')
-s=s.replace('    <script src="portfolio.js" type="module"></script>\n','').replace('    <script src="journey.js" defer></script>\n','')
-tail='<script>\n'+(root/'journey.js').read_text()+'\n</script>'
-s=s.replace('</body>',tail+'\n  </body>')
-assert 'src="journey.js"' not in s and 'url("img/web/' not in s and s.count('<html')==1
-a=out/'Portfolio_v3_動作プレビュー.html'; a.write_text(s)
-files=[root/x for x in ('index.html','styles.css','motion.js','journey.js','portfolio.js','content.json','README.md','make-preview.py','build_content.py')]
-files+=list((root/'img/web').glob('*.webp'))+list((root/'docs').glob('*'))+list((root/'tests').glob('*.py'))
-z=out/'Portfolio_v3_実装ソース.zip'
-with zipfile.ZipFile(z,'w',compression=zipfile.ZIP_DEFLATED) as f:
- for x in files:f.write(x,'PortfolioSite/'+x.relative_to(root).as_posix())
-with zipfile.ZipFile(z) as f:assert f.testzip() is None
-print('created',a,a.stat().st_size,z,z.stat().st_size)
+    image = root / path
+    encoded = base64.b64encode(image.read_bytes()).decode("ascii")
+    return "data:image/webp;base64," + encoded
+
+
+# Embed the assets and the saved content in a standalone preview.
+html = (root / "index.html").read_text()
+css = (root / "styles.css").read_text()
+css = re.sub(r'url\("(img/web/[^"]+)"\)', lambda match: f'url("{data(match[1])}")', css)
+
+content = json.loads((root / "content.json").read_text())
+html = mark_snapshot(html, content)
+html = re.sub(r'src="(img/web/[^"]+)"', lambda match: f'src="{data(match[1])}"', html)
+html = html.replace('<link rel="stylesheet" href="styles.css">', "<style>\n" + css + "\n</style>")
+html = html.replace(
+    '<script src="motion.js"></script>',
+    "<script>\n" + (root / "motion.js").read_text() + "\n</script>",
+)
+html = html.replace('    <script src="portfolio.js" type="module"></script>\n', "")
+html = html.replace('    <script src="journey.js" defer></script>\n', "")
+journey_script = "<script>\n" + (root / "journey.js").read_text() + "\n</script>"
+html = html.replace("</body>", journey_script + "\n  </body>")
+
+assert 'src="journey.js"' not in html and 'url("img/web/' not in html and html.count("<html") == 1
+preview = out / "Portfolio_v3_動作プレビュー.html"
+preview.write_text(html)
+
+# Bundle the editable source and check the archive.
+files = [
+    root / name
+    for name in (
+        "index.html",
+        "styles.css",
+        "motion.js",
+        "journey.js",
+        "portfolio.js",
+        "content.json",
+        "README.md",
+        "make-preview.py",
+        "build_content.py",
+    )
+]
+files += list((root / "img/web").glob("*.webp"))
+files += list((root / "docs").glob("*"))
+files += list((root / "tests").glob("*.py"))
+
+archive = out / "Portfolio_v3_実装ソース.zip"
+with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+    for file in files:
+        bundle.write(file, "PortfolioSite/" + file.relative_to(root).as_posix())
+with zipfile.ZipFile(archive) as bundle:
+    assert bundle.testzip() is None
+
+print("created", preview, preview.stat().st_size, archive, archive.stat().st_size)

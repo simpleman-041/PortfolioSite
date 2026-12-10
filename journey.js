@@ -1,13 +1,33 @@
 (() => {
   "use strict";
 
+  // Animation timings and distances
   const TUNE = Object.freeze({
-    glyphDistance: .75,
+    glyphDistance: 1.50,
+    sceneThreshold: 48,
+    touchThreshold: 36,
+    gestureGapMs: 180,
+    flightTravelMs: 2200,
+    coastTravelMs: 1450,
+    sectionTravelMs: 560,
+    glyphStart: .20,
+    glyphBlendEnd: .50,
+    glyphSpreadEnd: .60,
+    glyphFadeStart: .57,
     cloudSpeeds: [0.95, 1.55, 2.05],
     dustFadeMs: 225,
-    waveCoverMs: 1500,
-    waveTotalMs: 2000
+    dustDensityEnd: .82,
+    dustGrainDensityEnd: .51,
+    dustCoverStart: .77,
+    photoIntervalMs: 480,
+    waveCoverMs: 2300,
+    waveTotalMs: 3200,
+    waveOpacity: .63,
+    waveCoveredOpacity: .96,
+    waveVeilStart: .83
   });
+
+  // Page elements and drawing surfaces
   const root = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const compact = matchMedia("(max-width: 720px), (pointer: coarse)");
@@ -16,11 +36,12 @@
   const pin = journey.querySelector(".flight-pin");
   const anchor = document.getElementById("profile");
   const hero = journey.querySelector(".sky");
-  const title = document.getElementById("sky-title");
   const guide = hero.querySelector(".scroll-note");
   const coast = journey.querySelector(".coast");
   const clouds = [...journey.querySelectorAll(".cloud")];
   const about = document.getElementById("about");
+  const projects = document.getElementById("projects");
+  const collage = document.getElementById("about-photos");
   const contact = document.getElementById("contact");
   const particles = hero.querySelector("canvas");
   const dust = document.querySelector(".sandstorm");
@@ -34,6 +55,8 @@
   const fieldContext = field.getContext("2d");
   const glyphRaster = document.createElement("canvas");
   const raster = glyphRaster.getContext("2d", { willReadFrequently: true });
+
+  // Progress and drawing state
   const clamp = value => Math.min(1, Math.max(0, value));
   const phase = (value, start, end) => clamp((value - start) / (end - start));
   const smooth = value => value * value * (3 - 2 * value);
@@ -44,11 +67,19 @@
   const nearEnd = () => root.scrollHeight - root.clientHeight - scrollY <= geometry?.waveLead;
   const easing = (value, start, end) => smooth(phase(value, start, end));
 
-  let geometry, dotGroups = [], grains = [], foam = [], fieldPixels;
+  let geometry;
+  let dotGroups = [];
+  let grains = [];
+  let foam = [];
+  let fieldPixels;
   let paintFrame = 0, refreshFrame = 0;
   let dustProgress = 0, dustFadeStart = 0;
+  let collageVisible = false, photosStarted, photosTimer = 0;
   let waveFrame = 0, waveState = null;
   let downInputUntil = 0, keyboardInput = false, lastTouchY = null, lastY = scrollY;
+  let sceneFrame = 0, sceneDirection = 0;
+  let gestureDistance = 0, gestureTime = -Infinity, wheelTailDirection = 0;
+  let lastTouchX = null, touchClaimed = false;
 
   function randomSequence(seed) {
     return () => {
@@ -57,6 +88,7 @@
     };
   }
 
+  // Hero lettering
   // Read the rendered text once per layout change. Original colours and glyphs
   // follow the browser's active font, including when a web font arrives later.
   function sampleGlyphs(w, h) {
@@ -106,9 +138,11 @@
 
   function drawGlyphs(progress) {
     glyphContext.clearRect(0, 0, particles.width, particles.height);
-    if (progress <= .2 || progress >= 1) return;
-    const travel = .72 * easing(progress, .2, .50) + .28 * phase(progress, .50, 1);
-    glyphContext.globalAlpha = easing(progress, .2, .39) * (1 - easing(progress, .48, 1));
+    if (progress <= TUNE.glyphStart || progress >= 1) return;
+    const travel = .72 * easing(progress, TUNE.glyphStart, TUNE.glyphSpreadEnd)
+      + .28 * phase(progress, TUNE.glyphSpreadEnd, 1);
+    glyphContext.globalAlpha = easing(progress, TUNE.glyphStart, TUNE.glyphBlendEnd)
+      * (1 - easing(progress, TUNE.glyphFadeStart, 1));
     for (const { color, dots } of dotGroups) {
       glyphContext.fillStyle = color;
       glyphContext.beginPath();
@@ -124,12 +158,15 @@
     glyphContext.globalAlpha = 1;
   }
 
+  // Sand transition
   // The low-resolution haze has an uneven, permeable leading edge.
   // Fine grains on top use the same scroll progress but travel at different speeds.
   function drawDust(progress) {
     const { width, height } = field;
     const data = fieldPixels.data;
-    const full = easing(progress, .83, 1);
+    const density = easing(progress, 0, TUNE.dustDensityEnd);
+    const grainDensity = easing(progress, 0, TUNE.dustGrainDensityEnd);
+    const full = easing(progress, TUNE.dustCoverStart, 1);
     const advance = progress * 1.32 - .18;
     for (let row = 0; row < height; row++) {
       const y = row / height;
@@ -144,7 +181,7 @@
         data[index] = 235 + colour;
         data[index + 1] = 191 + colour * 1.5;
         data[index + 2] = 143 + colour * 2;
-        data[index + 3] = 255 * (full + (1 - full) * coverage * (.85 + .13 * gust));
+        data[index + 3] = 255 * density * (full + (1 - full) * coverage * (.85 + .13 * gust));
       }
     }
     fieldContext.putImageData(fieldPixels, 0, 0);
@@ -157,7 +194,7 @@
       if (x < 0 || x > 1 || x > advance + .30) continue;
       const y = grain.y + .026 * Math.sin(grain.angle + progress * 6) + progress * .04;
       dustContext.fillStyle = grain.light ? "#fff3d2" : "#985d33";
-      dustContext.globalAlpha = grain.alpha * easing(progress, 0, .15) * (1 - .55 * full);
+      dustContext.globalAlpha = grain.alpha * grainDensity * (1 - .55 * full);
       dustContext.beginPath();
       dustContext.ellipse(x * w, y * h, grain.size * 1.65, grain.size * .66, -.14, 0, 2 * Math.PI);
       dustContext.fill();
@@ -187,6 +224,47 @@
     if (!paintFrame && geometry && !reduced.matches) paintFrame = requestAnimationFrame(paint);
   }
 
+  // About photo placement
+  function finishPhotoPlacement() {
+    clearTimeout(photosTimer);
+    collageVisibility?.disconnect();
+    photoUpdates.disconnect();
+    collage.dataset.photoPlacement = "done";
+  }
+
+  function schedulePhotoPlacement() {
+    const photos = [...collage.querySelectorAll(":scope > figure")];
+    const elapsed = performance.now() - photosStarted;
+    photos.forEach((photo, index) => {
+      css(photo, "--photo-delay", index * TUNE.photoIntervalMs - elapsed + "ms");
+    });
+    const duration = getComputedStyle(collage).getPropertyValue("--photo-place-duration").trim();
+    const durationMs = parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000);
+    const sequenceMs = (photos.length - 1) * TUNE.photoIntervalMs + durationMs;
+    clearTimeout(photosTimer);
+    photosTimer = setTimeout(finishPhotoPlacement, Math.max(0, sequenceMs - elapsed) + 50);
+  }
+
+  // Preserve the same timeline if portfolio.js replaces the saved figures
+  // with the equivalent JSON content partway through the sequence.
+  const photoUpdates = new MutationObserver(schedulePhotoPlacement);
+  const collageVisibility = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => {
+    collageVisible = entry.isIntersecting;
+    if (!collageVisible && collage.dataset.photoPlacement === "playing") finishPhotoPlacement();
+    requestPaint();
+  }) : null;
+
+  function startPhotoPlacement() {
+    if (!collageVisible || collage.dataset.photoPlacement !== "pending") return;
+    const rect = collage.getBoundingClientRect();
+    if (rect.top >= geometry.viewportHeight || rect.bottom <= 0) return;
+    photosStarted = performance.now();
+    schedulePhotoPlacement();
+    collage.dataset.photoPlacement = "playing";
+    photoUpdates.observe(collage, { childList: true });
+  }
+
+  // Scroll progress and viewport measurements
   function paint(time) {
     paintFrame = 0;
     const { h, flight, dustStart, dustEnd, cloudDrift } = geometry;
@@ -198,11 +276,15 @@
       if (arrived) coast.inert = true;
     }
     paintDust(phase(y, dustStart, dustEnd), time);
-    if (arrived) return;
+    if (arrived) {
+      startPhotoPlacement();
+      return;
+    }
+    if (collage.dataset.photoPlacement === "playing") finishPhotoPlacement();
 
     const dissolve = phase(y, 0, h * TUNE.glyphDistance);
-    css(hero, "--letter-opacity", unit(1 - easing(dissolve, .2, .40)));
-    const showGuide = dissolve < .39;
+    css(hero, "--letter-opacity", unit(1 - easing(dissolve, TUNE.glyphStart, TUNE.glyphBlendEnd)));
+    const showGuide = dissolve < TUNE.glyphBlendEnd;
     guide.tabIndex = showGuide ? 0 : -1;
     if (showGuide) guide.removeAttribute("aria-hidden");
     else guide.setAttribute("aria-hidden", "true");
@@ -241,10 +323,13 @@
     const flight = Math.round(parseFloat(getComputedStyle(anchor).top) -
       h * (matchMedia("(max-width: 720px)").matches ? .20 : .24));
     const dustEnd = journey.offsetHeight - h;
+    const rootStyle = getComputedStyle(root);
+    const dustLength = parseFloat(rootStyle.getPropertyValue("--handoff-length")) * h / 100;
     geometry = {
-      h, flight, dustStart: dustEnd - h * .50, dustEnd,
+      h, flight, dustStart: dustEnd - dustLength, dustEnd,
+      viewportWidth: root.clientWidth, viewportHeight: innerHeight,
       cloudDrift: compact.matches ? .78 : 1,
-      waveLead: parseFloat(getComputedStyle(root).getPropertyValue("--wave-lead"))
+      waveLead: parseFloat(rootStyle.getPropertyValue("--wave-lead"))
     };
     sampleGlyphs(w, h);
     dust.width = root.clientWidth;
@@ -271,6 +356,7 @@
     if (!refreshFrame) refreshFrame = requestAnimationFrame(measure);
   }
 
+  // Wave drawing and return to the coast
   // Moving surface and foam share the same curve. The texture samples only
   // the water below the original photo's shoreline, keeping that edge hidden.
   function drawWave(progress, time) {
@@ -357,17 +443,23 @@
     cancelAnimationFrame(waveFrame);
     root.classList.remove("wave-running");
     wave.dataset.active = "false";
+    for (const property of ["--wave-lift", "--wave-drift", "--wave-tilt", "--wave-text-opacity"]) {
+      contact.style.removeProperty(property);
+    }
     if (!root.classList.contains("intro-active")) main.inert = false;
     downInputUntil = 0;
-    const target = crossed ? (keyboard || priorFocus ? title : null) : priorFocus;
+    const target = crossed ? (keyboard || priorFocus ? anchor : null) : priorFocus;
     if (target?.isConnected) target.focus({ preventScroll: true });
+  }
+
+  function moveToCoast() {
+    instant(scrollY + anchor.getBoundingClientRect().top);
+    lastY = scrollY;
+    requestPaint();
   }
 
   function startWave(keyboard) {
     if (locked() || reduced.matches || !geometry) return;
-    const scale = compact.matches ? .74 : 1;
-    water.width = Math.round(root.clientWidth * scale);
-    water.height = Math.round(innerHeight * scale);
     waveState = {
       start: performance.now(), crossed: false, keyboard,
       priorFocus: main.contains(document.activeElement) ? document.activeElement : null
@@ -381,18 +473,27 @@
   }
 
   function waveTick(now) {
+    const scale = compact.matches ? .74 : 1;
+    const width = Math.round(geometry.viewportWidth * scale);
+    const height = Math.round(geometry.viewportHeight * scale);
+    if (water.width !== width || water.height !== height) {
+      water.width = width;
+      water.height = height;
+      if (waveState.crossed) moveToCoast();
+    }
     const time = now - waveState.start;
     const covered = time >= TUNE.waveCoverMs;
     const withdraw = easing(time, TUNE.waveCoverMs, TUNE.waveTotalMs);
     const progress = easing(time, 0, TUNE.waveCoverMs);
+    const veil = easing(progress, TUNE.waveVeilStart, 1);
+    css(wave, "--wave-opacity", unit((TUNE.waveOpacity + (TUNE.waveCoveredOpacity - TUNE.waveOpacity) * veil) * (1 - withdraw)));
+    drawWave(progress, time / 1000);
+
     if (covered && !waveState.crossed) {
       waveState.crossed = true;
       if (location.hash) history.replaceState(history.state, "", location.href.split("#")[0]);
-      instant(0);
-      lastY = 0;
-      requestPaint();
+      moveToCoast();
     }
-    css(wave, "--wave-opacity", unit((.85 + .15 * easing(progress, .83, 1)) * (1 - withdraw)));
     if (!covered) {
       const lift = -.24 * innerHeight * easing(progress, .12, 1);
       css(contact, "--wave-lift", lift + "px");
@@ -400,9 +501,82 @@
       css(contact, "--wave-tilt", Math.sin(time / 171) * 2.7 * progress + "deg");
       css(contact, "--wave-text-opacity", unit(1 - easing(progress, .68, .96)));
     }
-    drawWave(progress, time / 1000);
     if (time >= TUNE.waveTotalMs) stopWave();
     else waveFrame = requestAnimationFrame(waveTick);
+  }
+
+  // Scroll input and accessibility settings
+  function stopScene() {
+    cancelAnimationFrame(sceneFrame);
+    sceneFrame = 0;
+    sceneDirection = 0;
+    gestureDistance = 0;
+  }
+
+  // Read tall content normally. Only its section boundaries and the two
+  // pinned journeys take over a vertical gesture.
+  const stops = [
+    () => 0,
+    () => anchor.offsetTop,
+    () => geometry.dustEnd,
+    () => projects.getBoundingClientRect().top + scrollY,
+    () => contact.getBoundingClientRect().top + scrollY
+  ];
+
+  function nextStop(direction) {
+    const target = (direction > 0 ? stops : [...stops].reverse())
+      .find(position => direction * (position() - scrollY) > 2);
+    if (target === undefined) return null;
+    const inJourney = scrollY < geometry.dustEnd - 2 ||
+      (direction < 0 && scrollY <= geometry.dustEnd + 2);
+    return inJourney || Math.abs(target() - scrollY) <= geometry.h * .35 ? target : null;
+  }
+
+  function guideGesture(delta, input) {
+    if (!geometry || !root.classList.contains("journey-enabled") || locked() || !delta) return false;
+    const direction = Math.sign(delta);
+    const now = performance.now();
+    const fresh = now - gestureTime > TUNE.gestureGapMs;
+    gestureTime = now;
+    if (fresh) {
+      gestureDistance = 0;
+      wheelTailDirection = 0;
+    }
+    if (sceneFrame && sceneDirection === direction) return true;
+    if (!sceneFrame && input === "wheel" && wheelTailDirection === direction) return true;
+    const destination = nextStop(direction);
+    if (destination === null) {
+      if (sceneFrame) stopScene();
+      return false;
+    }
+    if (Math.sign(gestureDistance) !== direction) gestureDistance = 0;
+    gestureDistance += delta;
+    const threshold = input === "touch" ? TUNE.touchThreshold : TUNE.sceneThreshold;
+    if (Math.abs(gestureDistance) < threshold) return true;
+
+    stopScene();
+    const from = scrollY;
+    let layout = geometry;
+    let target = destination();
+    const isFlight = Math.min(from, target) < anchor.offsetTop - 2;
+    const duration = isFlight ? TUNE.flightTravelMs :
+      Math.min(from, target) < geometry.dustEnd - 2 ? TUNE.coastTravelMs : TUNE.sectionTravelMs;
+    sceneDirection = direction;
+    downInputUntil = 0;
+    wheelTailDirection = input === "wheel" ? direction : 0;
+    function advance(time) {
+      if (layout !== geometry) {
+        layout = geometry;
+        target = destination();
+      }
+      const progress = clamp((time - now) / duration);
+      instant(from + (target - from) * smooth(progress));
+      requestPaint();
+      if (progress < 1) sceneFrame = requestAnimationFrame(advance);
+      else stopScene();
+    }
+    sceneFrame = requestAnimationFrame(advance);
+    return true;
   }
 
   function noteDownwardInput(keyboard = false) {
@@ -417,18 +591,39 @@
     lastY = scrollY;
     requestPaint();
   }, { passive: true });
+
   window.addEventListener("wheel", event => {
-    if (event.ctrlKey || event.metaKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    if (event.cancelable && guideGesture(delta, "wheel")) {
+      event.preventDefault();
+      return;
+    }
     if (event.deltaY > 0) noteDownwardInput();
     else downInputUntil = 0;
     if (locked() && event.cancelable) event.preventDefault();
   }, { passive: false });
+
   window.addEventListener("touchstart", event => {
     lastTouchY = event.touches.length === 1 ? event.touches[0].clientY : null;
+    lastTouchX = event.touches.length === 1 ? event.touches[0].clientX : null;
+    touchClaimed = false;
+    gestureDistance = 0;
   }, { passive: true });
+
   window.addEventListener("touchmove", event => {
     if (event.touches.length !== 1 || lastTouchY === null) return;
     const y = event.touches[0].clientY;
+    const x = event.touches[0].clientX;
+    const delta = lastTouchY - y;
+    const vertical = Math.abs(delta) >= Math.abs(lastTouchX - x);
+    lastTouchX = x;
+    if (event.cancelable && (touchClaimed || (vertical && guideGesture(delta, "touch")))) {
+      if (sceneFrame) touchClaimed = true;
+      lastTouchY = y;
+      event.preventDefault();
+      return;
+    }
     if (lastTouchY - y > 2) noteDownwardInput();
     else if (y - lastTouchY > 2) downInputUntil = 0;
     lastTouchY = y;
@@ -438,6 +633,7 @@
   const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
   const downKeys = new Set(["ArrowDown", "PageDown", "End", " "]);
   window.addEventListener("keydown", event => {
+    if (event.key === "Escape" || event.key === "Tab") stopScene();
     if (event.defaultPrevented || !scrollKeys.has(event.key) || event.altKey || event.metaKey || event.ctrlKey) return;
     if (locked()) {
       event.preventDefault();
@@ -445,6 +641,14 @@
     }
     if (event.target instanceof Element && event.target.closest("button,input,textarea,select,[contenteditable]")) return;
     if (event.key === " " && event.target instanceof Element && event.target.closest("a[href]")) return;
+    if (event.key === "Home" || event.key === "End") stopScene();
+    else {
+      const direction = downKeys.has(event.key) && !event.shiftKey ? 1 : -1;
+      if (guideGesture(direction * TUNE.sceneThreshold, "keyboard")) {
+        event.preventDefault();
+        return;
+      }
+    }
     if (downKeys.has(event.key) && !event.shiftKey) noteDownwardInput(true);
     else downInputUntil = 0;
     if (locked()) event.preventDefault();
@@ -454,10 +658,16 @@
     const enabled = !reduced.matches && glyphContext && raster && dustContext && fieldContext && waterContext;
     root.classList.toggle("journey-enabled", Boolean(enabled));
     if (enabled) {
+      if (collage.dataset.photoPlacement === "pending") {
+        if (collageVisibility) collageVisibility.observe(collage);
+        else finishPhotoPlacement();
+      }
       refresh();
       return;
     }
     stopWave();
+    stopScene();
+    finishPhotoPlacement();
     dust.dataset.active = "false";
     coast.inert = false;
     guide.removeAttribute("aria-hidden");
@@ -467,6 +677,8 @@
   }
 
   window.addEventListener("pagehide", stopWave);
+  window.addEventListener("pagehide", stopScene);
+  window.addEventListener("hashchange", stopScene);
   window.addEventListener("resize", refresh, { passive: true });
   reduced.addEventListener("change", configure);
   compact.addEventListener("change", refresh);
