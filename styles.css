@@ -100,7 +100,7 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 
 .sky {
   background-color: #2878ad;
-  background-image: linear-gradient(180deg, #002e5926, transparent 60%, #12334b75), url("img/InTheSky.png");
+  background-image: linear-gradient(180deg, #002e5926, transparent 60%, #12334b75), url("img/web/inthesky.webp");
 }
 
 .sky-copy {
@@ -141,7 +141,7 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 .coast {
   align-items: start;
   background-color: #447aa2;
-  background-image: linear-gradient(180deg, #062d5190, transparent 54%), url("img/sea_trip.webp");
+  background-image: linear-gradient(180deg, #062d5190, transparent 54%), url("img/web/sea_trip.webp");
 }
 
 .coast-copy {
@@ -166,7 +166,7 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 
 .sand {
   background-color: var(--paper);
-  background-image: linear-gradient(#fff1df30, #8e431b18), url("img/sand_background.png");
+  background-image: linear-gradient(#fff1df30, #8e431b18), url("img/web/sand_background.webp");
   background-position: center;
   background-size: cover;
 }
@@ -266,4 +266,299 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
     grid-template-areas: "picture" "copy";
   }
   .contact { gap: 1.15rem; }
+}
+
+/* Scroll scenes. The native stacked layout is the default on touch and when
+   the browser asks for reduced motion. All tuning uses real scroll distance. */
+:root {
+  --flight-length: 300svh;
+  --landing-hold: 92svh;
+  --handoff-length: 35svh;
+  --card-shift: 9px;
+}
+.journey { position: relative; }
+.profile-anchor { position: absolute; top: 100svh; left: 0; width: 1px; height: 1px; pointer-events: none; }
+.profile-anchor:focus { outline: none; }
+.cloud-flight, .sky-particles, .sandstorm, .wave-cover, .ending-note { display: none; }
+.return-profile { display: inline-block; color: #4e3529; text-underline-offset: .2em; }
+.external-link { transition: background-color .2s; }
+.external-link:hover, .external-link:focus-visible { background: #2b637b; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-picture { position: relative; isolation: isolate; --shift-x: calc(-1 * var(--card-shift)); --shift-y: calc(-1 * var(--card-shift)); }
+  .project:nth-child(even) .project-picture { --shift-x: var(--card-shift); }
+  .project-picture::before { content:""; position: absolute; inset: 0; background: #fffaf2; z-index: -1; }
+  .project-picture img, .project-picture::before { transition: transform .22s ease-out; }
+  .project-picture:hover img { transform: translate(var(--shift-x), var(--shift-y)); }
+  .project-picture:hover::before { transform: translate(calc(-1 * var(--shift-x)), calc(-1 * var(--shift-y))); }
+  a.email-pill { transition: transform .2s ease-out; }
+  a.email-pill:hover, a.email-pill:focus-visible { transform: scale(1.065); }
+}
+@media (min-width: 721px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .journey-enabled .journey { height: calc(100svh + var(--flight-length) + var(--landing-hold) + var(--handoff-length)); }
+  .journey-enabled .profile-anchor { top: calc(var(--flight-length) + 45svh); }
+  .journey-enabled .flight-pin { position: sticky; top: 0; height: 100svh; overflow: clip; isolation: isolate; }
+  .journey-enabled .sky, .journey-enabled .coast, .journey-enabled .cloud-flight { position: absolute; inset: 0; min-height: 0; overflow: hidden; }
+  .journey-enabled .sky { z-index: 1; }
+  .journey-enabled .sky::before {
+    content: ""; position: absolute; inset: 0;
+    background: url("img/web/background-sky.webp") center / cover, #408fce;
+    opacity: var(--clear-sky,0);
+  }
+  .journey-enabled .sky-copy { position: relative; }
+  .journey-enabled .sky-copy h1 { clip-path: inset(0 0 0 var(--letters-edge,0%)); opacity: var(--letter-opacity,1); }
+  .journey-enabled .scroll-note { opacity: var(--guide-opacity,1); }
+  .journey-enabled .scroll-note[aria-hidden="true"] { pointer-events: none; }
+  .journey-enabled .sky-particles { display: block; position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+  .journey-enabled .cloud-flight { display: block; z-index: 2; pointer-events: none; }
+  .cloud-flight .cloud {
+    position: absolute; width: var(--w); height: var(--h); left: var(--x); top: var(--y);
+    background: var(--asset) center / contain no-repeat; opacity: var(--cloud-o,0);
+    transform: translate3d(0,var(--cloud-y, 0px),0);
+  }
+  .cloud-far { --w: 104%; --h: 31%; }
+  .cloud-mid { --w: 75%; --h: 64%; }
+  .cloud-near { --w: 94%; --h: 84%; }
+  .cloud-far.cloud-a { --x: -25%; --y: 70%; --asset:url("img/web/cloud_background_01.webp"); }
+  .cloud-far.cloud-b { --x: 34%; --y: 75%; --asset:url("img/web/cloud_background_02.webp"); }
+  .cloud-mid.cloud-a { --x: -30%; --y: 90%; --asset:url("img/web/cloud_midground_01.webp"); }
+  .cloud-mid.cloud-b { --x: 47%; --y: 103%; --asset:url("img/web/cloud_midground_02.webp"); }
+  .cloud-near.cloud-a { --x: -32%; --y: 110%; --asset:url("img/web/cloud_foreground_01.webp"); }
+  .cloud-near.cloud-b { --x: 48%; --y: 125%; --asset:url("img/web/cloud_foreground_02.webp"); }
+  .cloud-inside {
+    position: absolute; inset: 0; background: linear-gradient(#e1eff36b,#f5fbff74), url("img/web/cloud_interior.webp") center / cover;
+    opacity: var(--cloud-interior,0);
+  }
+  .journey-enabled .coast {
+    z-index: 3; transform: translate3d(0,var(--coast-y,101%),0);
+    mask-image: linear-gradient(to bottom,transparent 0,#000 var(--coast-feather,0%));
+    pointer-events: none;
+  }
+  .journey-enabled .coast[data-landed="true"] { pointer-events: auto; }
+  .journey-enabled #profile-title { opacity: var(--name-opacity,0); transform: translate3d(0,var(--name-y,24px),0); }
+  .journey-enabled .coast-copy > :not(#profile-title) { visibility: var(--contact-visible,hidden); }
+  .journey-enabled .ending-note { display: grid; }
+  .journey-enabled .section-title.motion-reveal { opacity: .15; transition: opacity .26s ease-out; }
+  .journey-enabled .section-title.motion-reveal.motion-shown { opacity: 1; }
+  .journey-enabled .sandstorm, .journey-enabled .wave-cover {
+    display: block; visibility: hidden; position: fixed; inset: 0; z-index: 7; pointer-events: none; overflow: hidden;
+  }
+  .journey-enabled .sandstorm {
+    opacity: var(--dust-o,0); background: #ddae7c;
+    background-image: radial-gradient(ellipse at 17% 12%,#fff1d2aa,transparent 57%), url("img/web/sand_background.webp");
+    background-size: cover;
+    clip-path: polygon(0 0,var(--dust-x,0%) 0,var(--dust-y,0%) 100%,0 100%);
+  }
+  .journey-enabled .sandstorm[data-active="true"], .journey-enabled .wave-cover[data-active="true"] { visibility: visible; }
+  .journey-enabled .wave-cover { opacity: var(--wave-o,1); z-index: 9; }
+  .wave-water {
+    position: absolute; inset: -7% 0 0;
+    background: url("img/web/wave.webp") center / cover, linear-gradient(160deg,#c7f8ee,#2b9eab 35%,#164e75 80%);
+    mask-image: linear-gradient(to bottom, transparent 1%,#000 19%);
+    transform: translate3d(0,var(--wave-y,110%),0);
+  }
+  .wave-cover[data-crossed="true"] .wave-water { inset: -25% 0 -22%; }
+  .wave-running #contact > * { transform: translate3d(0,var(--wave-push,0px),0); }
+  :root.wave-running { overflow: hidden; scroll-behavior: auto; }
+}
+@media (max-width: 480px) {
+  .contact { overflow-wrap: anywhere; }
+  .collage figcaption { font-size: clamp(.52rem, 2.3vw, .74rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+  .external-link, a.email-pill { transition: none; }
+}
+
+/* During the drop, keep the coast photo's own sky colour visible so the
+   foreground has no dark horizontal lip. Add contrast only after landing. */
+.journey-enabled .coast { background-image: url("img/web/sea_trip.webp"); }
+.journey-enabled .coast::before {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(#0823454a,transparent 55%);
+  opacity:var(--coast-shade,0);
+}
+.journey-enabled .coast-copy { position:relative; }
+
+/* Composition measured against the desktop Portfolio.png artboards.
+   Font families are intentionally inherited from the accepted source CSS. */
+.sky {
+  background-image: url("img/web/inthesky.webp");
+  background-position: center;
+}
+.sky-copy {
+  position: relative;
+  width: min(48.5%, 65rem);
+  margin-inline: auto;
+  align-self: start;
+  margin-block-start: 21.5svh;
+  padding-block-end: 0;
+}
+.hero-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: clamp(.75rem, 1.72vw, 1.6rem);
+  color: #eff8ff;
+}
+.sky h1,.hero-year {
+  font-size: clamp(2.1rem, 8.6vw, 9rem);
+  font-weight: 300;
+  line-height: 1.20;
+  letter-spacing: -.04em;
+  text-shadow: none;
+  color: #f4fbff;
+}
+.sky h1 span { display: block; white-space: nowrap; }
+.hero-year { position: absolute; right: 0; top: .22em; }
+.scroll-note {
+  color: #315f8b;
+  text-shadow: 0 0 7px #fff;
+  text-transform: uppercase;
+  background: transparent;
+  border-radius: 0;
+  padding: .45rem .6rem;
+  font-weight: 650;
+  gap: .16em;
+  inset-block-end: 4svh;
+}
+.scroll-note .scroll-caption { font-size: .94rem; line-height: 1.15; }
+.scroll-note span[aria-hidden] { font-size: 1.9rem; }
+.coast-copy {
+  justify-self: center;
+  width: min(43%, 38rem);
+  margin-inline: 37% 0;
+  margin-block-start: 22svh;
+  text-shadow: 0 1px 9px #31567755;
+}
+.coast h2 { font-size: clamp(2.65rem, 7vw, 7rem); }
+#profile-role { margin-block-start: .12em; }
+.profile-placeholder-icons {
+  display: flex;
+  justify-content: center;
+  gap: clamp(.55rem, 2vw, 1.65rem);
+  margin-block-start: clamp(.65rem, 1.45vw, 1.35rem);
+}
+.profile-placeholder-icons span {
+  background: #d9d9d7;
+  width: clamp(1rem, 3.45vw, 3rem); aspect-ratio: 1;
+}
+.sand {
+  background-color: #edc69e;
+  background-image: url("img/web/sand_background.webp");
+  background-position: center;
+  background-size: 100% 100%;
+  overflow: clip;
+}
+.about.content-width { width: min(81%, 86rem); }
+.about { padding-block: clamp(2.25rem,5.7vw,5.1rem) clamp(4rem,10vw,9rem); }
+.about > .section-title { color: #655040; font-size: clamp(3.2rem,11.6vw,11rem); }
+.collage {
+  aspect-ratio: .87;
+  width: 121.5%;
+  margin: .1rem 0 0 -5%;
+}
+.collage figure:has(figcaption), .collage-game, .collage-flight, .collage-dog {
+  background: #d8d8d7;
+  padding: 2%;
+  box-shadow: none;
+  border-radius: .3rem;
+}
+.collage figcaption {
+  color: #141311;
+  padding-block-start: 2.2%;
+  font-size: clamp(.72rem, 3.1vw, 2.65rem);
+  line-height: 1.15;
+}
+.collage-training { inset: 7% auto auto 5%; width: 32%; --ratio: .74; transform: rotate(-7deg); }
+.collage-cycling { inset: 1% auto auto 41%; width: 41%; --ratio: 1.45; transform: rotate(-4deg); }
+.collage-volunteer { inset: 30% auto auto 35%; width: 37%; --ratio: 1.38; transform: rotate(3deg); }
+.collage-cooking { inset: 48% auto auto 6%; width: 34%; --ratio: 1.04; transform: rotate(-5deg); }
+.collage-game { inset: 25% 2% auto auto; width: 15%; --ratio: 1; transform: rotate(15deg); z-index: 0; }
+.collage-flight { inset: 33% 12% auto auto; width: 17%; --ratio: .80; transform: rotate(12deg); z-index: 3; }
+.collage-dog { inset: 52% 1% auto auto; width: 23%; --ratio: .90; transform: rotate(15deg); z-index: 4; }
+.collage-portrait { inset: auto 23% 0 auto; width: 33%; z-index: 3; }
+.collage-shell { inset: auto 16% 0 auto; width: 16%; transform: rotate(0deg); z-index: 5; }
+.collage-stone { inset: auto 13% -1% auto; width: 12%; z-index: 4; }
+.about-copy { align-items: end; margin-block-start: -12%; gap: clamp(1.3rem,4.4vw,4rem); }
+.about-name-en { font-style: normal; font-size: clamp(.9rem,1.9vw,1.9rem); }
+.about-name { color: #655040; font-size: clamp(2.25rem,7.3vw,7rem); margin: 0 0 .12em; }
+.about-details dd { white-space: pre-line; }
+.about-details div { padding-block: clamp(.45rem,1.45vw,1.4rem); }
+.about-bio { color: #524337; line-height: 1.58; }
+.about-bio p + p { margin-block-start: 0; }
+.projects .content-width { width: min(89%, 90rem); }
+.projects { padding-block-start: 0; }
+.projects > .section-title {
+  font-size: clamp(3.2rem,10.2vw,9.2rem);
+  margin-block-end: clamp(1rem,5vw,4.5rem);
+}
+.project { background: #fff2df46; border-block-start: 1px solid #70564138; }
+.project:nth-child(even) { background: #a96d341f; }
+.project-layout { min-height: min(35vw,35rem); gap: clamp(1.15rem,3.4vw,3.5rem); padding-block: clamp(1.25rem,4.15vw,4rem); }
+.project-label { display:flex; align-items: baseline; flex-wrap: wrap; gap: .65em; color: #685746; }
+.project-number { color: #3d6e82; font-size: 1.18em; }
+.project-category { font-size: .75em; }
+.project-title {
+  margin-block-start: .4em;
+  font-size: clamp(1.35rem,3.02vw,3rem);
+  font-weight: 600;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+.project-description { color: #574638; line-height: 1.55; }
+.project-tags {
+  display: flex; flex-wrap: wrap; gap: .4rem;
+  margin: .7em 0 0; padding: 0; list-style: none;
+}
+.project-tags li {
+  border: 1px solid #a7896bb0; background: #fff3debd; border-radius: 1em;
+  padding: .13em .87em; color: #442f22; font-size: .82rem;
+}
+.project-links { margin-block-start: .53rem; }
+.pending-link { display: inline-block; background: #24526a; cursor: default; }
+.project-picture { padding: clamp(.35rem,1vw,.85rem); background: #f9e8cf; box-shadow: none; }
+.project-picture img { aspect-ratio: 1.42; background: #fdfcf8; }
+.contact.content-width { width: min(90%, 65rem); }
+.contact {
+  align-content: start;
+  min-height: 95svh;
+  padding-block: clamp(3rem,10svh,7rem) clamp(5rem,15svh,10rem);
+  row-gap: clamp(1.25rem,3.9svh,3rem);
+  color: #150e08;
+}
+.contact .section-title { font-size: clamp(3.3rem,10.3vw,10rem); }
+#contact-message { font-size: clamp(.95rem,2.3vw,2rem); line-height: 1.16; }
+.email-pill {
+  color: #161514; text-decoration: underline;
+  background: #d8d8d7;
+  font-size: clamp(1rem,2.3vw,2.1rem);
+  padding-inline: clamp(1rem,7.6vw,7rem);
+  padding-block: clamp(.7rem,2.3vw,2.2rem);
+  border-radius: 3rem;
+}
+.ending-note { margin-block-start: clamp(.8rem,3.8svh,2.5rem); font-size: clamp(1rem,2.2vw,2.05rem); font-weight: 650; gap: .7em; }
+.ending-note span { font-size: 1.55em; }
+.journey-enabled .return-profile:not(:focus-visible) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+@media (max-width: 720px) {
+  .sky-copy { width: min(79%, 34rem); margin-block-start: 24svh; }
+  .sky h1,.hero-year { font-size: clamp(2.55rem, 13.1vw, 5.8rem); }
+  .hero-labels { font-size: clamp(.62rem,2.35vw,.95rem); gap: .2em; }
+  .scroll-note .scroll-caption { font-size: .72rem; }
+  .coast-copy { width: 87%; margin-inline: auto; margin-block-start: 16svh; }
+  .about.content-width { width: 85%; }
+  .collage { width: 116%; margin-inline-start: -3.5%; }
+  .about-copy { margin-block-start: -7%; }
+  .about-copy > div:first-child { max-width: 100%; }
+  .project-layout { gap: .9rem; }
+  .contact { min-height: 85svh; }
+}
+@media (max-width: 360px) {
+  .sky h1,.hero-year { font-size: clamp(2.02rem,12.6vw,2.85rem); }
+  .collage figcaption { font-size: .65rem; }
+}
+.project-title .project-name, .project-title .project-subtitle {
+  display: inline; font-size: inherit; line-height: inherit;
 }
