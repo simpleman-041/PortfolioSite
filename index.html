@@ -6,6 +6,9 @@
     <meta name="description" content="Dai Saito のプロフィールと開発プロジェクトを紹介するポートフォリオ。">
     <title>Dai Saito | Portfolio</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Monomakh&amp;family=Montserrat:wght@300..700&amp;family=Pacifico&amp;family=Zen+Old+Mincho:wght@400;700&amp;display=swap">
     <script src="motion.js"></script>
     <script src="portfolio.js" type="module"></script>
     <script src="journey.js" defer></script>
@@ -20,10 +23,10 @@
         <canvas class="sky-particles" aria-hidden="true"></canvas>
         <div class="sky-copy">
           <div class="hero-labels" lang="en"><span class="hero-dissolve">Aspiring Software Engineer</span><span class="hero-dissolve">Portfolio</span></div>
-          <h1 id="sky-title" lang="en"><span class="hero-dissolve">Keep</span> <span class="hero-dissolve">looking up</span></h1>
+          <h1 id="sky-title" lang="en" tabindex="-1"><span class="hero-dissolve">Keep</span> <span class="hero-dissolve">looking up</span></h1>
           <span class="hero-year hero-dissolve" lang="en">’27</span>
         </div>
-        <a class="scroll-note" href="#profile" lang="en"><span class="scroll-caption">SCROLL TO EXPLORE</span> <span aria-hidden="true">↓</span></a>
+        <a class="scroll-note" href="#profile" lang="en"><span class="scroll-caption hero-dissolve">SCROLL TO EXPLORE</span> <span class="hero-dissolve" aria-hidden="true">↓</span></a>
       </section>
 
       <div class="cloud-flight" aria-hidden="true">
@@ -50,13 +53,13 @@
           <h2 id="about-title" class="section-title" lang="en">About</h2>
           <div id="about-photos" class="collage"><!-- snapshot:about-photos --><figure class="collage-training"><img src="img/web/training.webp" alt="トレーニングの様子" loading="lazy" decoding="async"><figcaption lang="en">Training</figcaption></figure><figure class="collage-cycling"><img src="img/web/roadbike.webp" alt="夕暮れの遊歩道に停めたロードバイク" loading="lazy" decoding="async"><figcaption lang="en">Cycling</figcaption></figure><figure class="collage-volunteer"><img src="img/web/volunteer.webp" alt="ボランティア活動の様子" loading="lazy" decoding="async"><figcaption lang="en">Volunteer</figcaption></figure><figure class="collage-cooking"><img src="img/web/image.webp" alt="鍋で調理している料理" loading="lazy" decoding="async"><figcaption lang="en">Cooking</figcaption></figure><figure class="collage-game"><img src="img/web/master.webp" alt="" loading="lazy" decoding="async"></figure><figure class="collage-flight"><img src="img/web/flight.webp" alt="" loading="lazy" decoding="async"></figure><figure class="collage-dog"><img src="img/web/cute_dog.webp" alt="靴のそばにいる犬" loading="lazy" decoding="async"></figure><figure class="collage-portrait"><img src="img/web/dai_selfie_trim.webp" alt="齋藤 大のポートレート" loading="lazy" decoding="async"></figure><figure class="collage-shell"><img src="img/web/shells.webp" alt="" loading="lazy" decoding="async"></figure><figure class="collage-stone"><img src="img/web/stone.webp" alt="" loading="lazy" decoding="async"></figure><!-- /snapshot:about-photos --></div>
           <div class="about-copy">
-            <div>
+            <div class="about-identity">
               <p id="about-name-en" class="about-name-en" lang="en"><!-- snapshot:about-name-en -->Saito Dai<!-- /snapshot:about-name-en --></p>
               <h3 id="about-name" class="about-name"><!-- snapshot:about-name -->齋藤 大<!-- /snapshot:about-name --></h3>
-              <dl id="about-details" class="about-details"><!-- snapshot:about-details --><div><dt>所属</dt><dd>文教大学情報学部
+            </div>
+            <dl id="about-details" class="about-details"><!-- snapshot:about-details --><div><dt>所属</dt><dd>文教大学情報学部
 情報システム学科/学部2年</dd></div><div><dt>関心</dt><dd>ソフトウェア設計・プロダクト開発
 業務改善・自動化</dd></div><div><dt>所在地</dt><dd>神奈川、日本</dd></div><!-- /snapshot:about-details --></dl>
-            </div>
             <div id="about-bio" class="about-bio"><!-- snapshot:about-bio --><p>分野を問わず、課題の解決や効率化のための仕組みを考えることが好きな学部生です。</p><p>個人開発を中心に、ハッカソンや大学でのチーム開発にも取り組んでいます。</p><p>日々技術を学ぶとともに、課題発見力や創造力、コミュニケーション力など、AI時代だからこそ求められる人間力を磨き、技術を通じて新たな価値を生み出せる人材を目指しています。</p><!-- /snapshot:about-bio --></div>
           </div>
         </section>
@@ -77,7 +80,10 @@
         </section>
       </div>
     </main>
-    <div class="sandstorm" inert aria-hidden="true"></div>
-    <div class="wave-cover" inert aria-hidden="true"><div class="wave-water"></div></div>
+    <canvas class="sandstorm" aria-hidden="true"></canvas>
+    <div class="wave-cover" aria-hidden="true">
+      <canvas class="wave-water"></canvas>
+      <img class="wave-texture" src="img/web/wave.webp" alt="" decoding="async" hidden>
+    </div>
   </body>
 </html>

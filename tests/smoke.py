@@ -1,76 +1,141 @@
 """Run with Playwright installed. CHROMIUM points to an optional Chrome executable."""
-from pathlib import Path
 from functools import partial
-from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from tempfile import gettempdir
 from threading import Thread
 import os
+
 from playwright.sync_api import sync_playwright
-DIR=Path(__file__).resolve().parent.parent
-out=Path(os.getenv('SCREENSHOT_DIR','/tmp/portfolio-smoke'));out.mkdir(exist_ok=True)
+
+root = Path(__file__).resolve().parent.parent
+out = Path(os.getenv("SCREENSHOT_DIR", Path(gettempdir()) / "portfolio-smoke"))
+out.mkdir(parents=True, exist_ok=True)
+
+
 class Quiet(SimpleHTTPRequestHandler):
- def log_message(self,*a): pass
-serv=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(DIR)))
-Thread(target=serv.serve_forever,daemon=True).start()
-url=f'http://127.0.0.1:{serv.server_port}/'
-def pos(p,expr):
- p.evaluate(f'window.scrollTo({{top:({expr}),behavior:"instant"}})'); p.wait_for_timeout(140)
-def phase(p):
- return float(p.locator('#profile-title').evaluate("el=>getComputedStyle(el).opacity"))
-with sync_playwright() as q:
- kwargs=dict(args=['--no-sandbox','--no-zygote','--disable-setuid-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
- if os.getenv('CHROMIUM'):kwargs['executable_path']=os.getenv('CHROMIUM')
- b=q.chromium.launch(**kwargs)
- p=b.new_page(viewport={'width':1440,'height':900},device_scale_factor=1)
- p.set_default_timeout(7500)
- errors=[];bad=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('response',lambda r:bad.append(r.url) if r.status>=400 else None)
- p.goto(url,wait_until='domcontentloaded');p.wait_for_selector('.intro-active');p.wait_for_selector('html:not(.intro-active)',timeout=3000)
- p.locator('#project-list article').last.wait_for();assert p.locator('#project-list article').count()==5
- assert p.locator('.journey-enabled').count()==1
- p.reload();assert p.locator('.intro-active').count()==0
- p.wait_for_timeout(170);p.screenshot(path=str(out/'01-sky.png'))
- pos(p,'innerHeight * .52'); a=float(p.locator('.sky h1').evaluate("e=>getComputedStyle(e).opacity"));x=p.locator('.cloud-near').first.evaluate("e=>getComputedStyle(e).transform")
- pos(p,'innerHeight * 1.48');y=p.locator('.cloud-near').first.evaluate("e=>getComputedStyle(e).transform");assert x!=y and 'matrix(1, 0, 0, 1, 0,' in y,y
- p.screenshot(path=str(out/'02-cloud.png'))
- pos(p,'innerHeight * 2.48');p.screenshot(path=str(out/'03-descent.png'))
- pos(p,'0');assert float(p.locator('.sky h1').evaluate("e=>getComputedStyle(e).opacity"))==1 and phase(p)==0
- # Click through the native anchor as a non-wheel path.
- p.get_by_role('link',name='SCROLL TO EXPLORE').click()
- p.wait_for_function("getComputedStyle(document.getElementById('profile-title')).opacity === '1'")
- assert p.locator('.coast').get_attribute('data-landed')=='true'
- p.screenshot(path=str(out/'04-coast.png'))
- p.wait_for_timeout(260);p.mouse.move(690,450)
- # Crossing the dust threshold by a normal wheel starts a finite transition.
- print("coast anchor verified",flush=True)
- pos(p,'document.querySelector(".journey").offsetHeight - innerHeight*1.22')
- p.mouse.wheel(0,100);p.wait_for_function("document.querySelector('.sandstorm').dataset.active === 'true'")
- p.wait_for_function("document.querySelector('.sandstorm').dataset.active === 'false'")
- assert p.evaluate('scrollY')>p.evaluate('document.querySelector(".journey").offsetHeight - innerHeight')
- pos(p,'document.querySelector(".journey").offsetHeight - innerHeight*.73')
- p.mouse.wheel(0,-120);p.wait_for_function("document.querySelector('.sandstorm').dataset.active === 'true'")
- p.wait_for_timeout(160);p.mouse.wheel(0,85)
- p.wait_for_function("document.querySelector('.sandstorm').dataset.active === 'false'")
- assert p.evaluate('scrollY')>p.evaluate('document.querySelector(".journey").offsetHeight - innerHeight')
- # Arrival at the document bottom must not launch a wave by itself.
- print("dust verified",flush=True)
- pos(p,'document.documentElement.scrollHeight')
- p.wait_for_timeout(190);assert p.locator('.wave-running').count()==0
- p.mouse.wheel(0,130);p.wait_for_selector('.wave-running')
- p.mouse.wheel(0,-650);p.wait_for_timeout(210)
- p.screenshot(path=str(out/'05-wave.png'))
- p.wait_for_selector('html:not(.wave-running)')
- assert abs(p.evaluate('scrollY - document.getElementById("profile").offsetTop'))<6
- assert phase(p)>.99
- p.wait_for_timeout(130);v=p.evaluate('scrollY');p.mouse.wheel(0,-110);p.wait_for_timeout(350);assert p.evaluate('scrollY')<v-45
- pos(p,'document.querySelector(".sand").offsetTop');p.screenshot(path=str(out/'06-desktop-about.png'))
- assert not errors and not bad,(errors,bad)
- m=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
- m.goto(url);m.locator('#project-list article').last.wait_for()
- assert m.locator('.journey-enabled').count()==0
- assert m.evaluate('document.documentElement.scrollWidth === window.innerWidth')
- pos(m,'document.querySelector(".sand").offsetTop');m.screenshot(path=str(out/'07-mobile-about.png'))
- pos(m,'document.documentElement.scrollHeight');assert m.get_by_role('link',name='プロフィールに戻る').is_visible()
- m.get_by_role('link',name='プロフィールに戻る').click();m.wait_for_timeout(180);assert m.evaluate('scrollY')<m.evaluate('document.querySelector(".sand").offsetTop')
- reduced=b.new_page(viewport={'width':1280,'height':800},reduced_motion='reduce');reduced.goto(url)
- assert reduced.locator('.journey-enabled,.intro-active').count()==0
- print('PASS: desktop intro/reload, cloud reversal, coast anchor, dust completion and reversal, wave lock/return/unlock, mobile 390 px and reduced-motion fallback')
- b.close()
+    def log_message(self, *_):
+        pass
+
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(root)))
+Thread(target=server.serve_forever, daemon=True).start()
+url = f"http://127.0.0.1:{server.server_port}/"
+
+
+def scroll(page, expression):
+    page.evaluate(f'window.scrollTo({{top:({expression}),behavior:"instant"}})')
+    page.wait_for_timeout(110)
+
+
+def opacity(locator):
+    return float(locator.evaluate("element => getComputedStyle(element).opacity"))
+
+
+def glyph_alpha(page):
+    return page.locator(".sky-particles").evaluate("""canvas => {
+      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+      let alpha = 0;
+      for (let index = 3; index < data.length; index += 4) alpha += data[index];
+      return alpha;
+    }""")
+
+
+height = 'document.querySelector(".flight-pin").offsetHeight'
+end = f'document.querySelector(".journey").offsetHeight - {height}'
+bottom = 'document.documentElement.scrollHeight - document.documentElement.clientHeight'
+
+with sync_playwright() as playwright:
+    options = {"executable_path": os.environ["CHROMIUM"]} if "CHROMIUM" in os.environ else {}
+    browser = playwright.chromium.launch(**options)
+    for mobile, size in ((False, (1440, 900)), (True, (390, 844))):
+        page = browser.new_page(
+            viewport={"width": size[0], "height": size[1]},
+            is_mobile=mobile,
+            has_touch=mobile,
+        )
+        page.set_default_timeout(7500)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(url, wait_until="domcontentloaded")
+        page.wait_for_selector(".intro-active", state="attached")
+        page.wait_for_selector("html:not(.intro-active)", state="attached")
+        page.wait_for_load_state()
+        page.evaluate("document.fonts.ready")
+        assert page.locator(".journey-enabled").count() == 1
+        assert page.locator(".project").count() == 5
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.locator("#sky-title span").last.evaluate(
+            "el => el.getBoundingClientRect().right <= document.documentElement.clientWidth"
+        )
+        prefix = "mobile" if mobile else "desktop"
+        page.screenshot(path=str(out / f"{prefix}-opening.png"))
+
+        scroll(page, f"{height} * .375")
+        half = glyph_alpha(page)
+        assert half > 0
+        scroll(page, f"{height} * .60")
+        assert 0 < glyph_alpha(page) < half
+        scroll(page, f"{height} * .76")
+        assert glyph_alpha(page) == 0
+        assert opacity(page.locator(".sky-copy")) == 0
+        assert page.locator(".scroll-note").get_attribute("aria-hidden") == "true"
+        scroll(page, f"{height} * .375")
+        assert abs(glyph_alpha(page) - half) / half < .015
+        scroll(page, "0")
+        assert opacity(page.locator(".sky-copy")) == 1
+
+        page.get_by_role("link", name="SCROLL TO EXPLORE").click()
+        page.wait_for_function('document.querySelector(".coast").dataset.landed === "true"')
+        page.wait_for_function('getComputedStyle(document.getElementById("profile-title")).opacity === "1"')
+        page.screenshot(path=str(out / f"{prefix}-coast.png"))
+
+        scroll(page, f"{end} - {height} * .25")
+        assert page.locator(".sandstorm").get_attribute("data-active") == "true"
+        assert page.locator(".journey").get_attribute("data-arrived") == "false"
+        page.screenshot(path=str(out / f"{prefix}-sand.png"))
+        scroll(page, f"{end} - {height} * .55")
+        assert page.locator(".sandstorm").get_attribute("data-active") == "false"
+        scroll(page, f"{end} - {height} * .25")
+        scroll(page, end)
+        page.wait_for_function('document.querySelector(".sandstorm").dataset.active === "false"')
+        assert page.locator(".journey").get_attribute("data-arrived") == "true"
+        assert opacity(page.locator(".flight-pin")) == 0
+        assert opacity(page.locator("#about")) == 1
+        assert page.evaluate("""Math.abs(document.querySelector(".collage-portrait").getBoundingClientRect().bottom
+            - document.querySelector(".about-details").getBoundingClientRect().top) < 2""")
+        page.screenshot(path=str(out / f"{prefix}-about.png"))
+
+        scroll(page, f"{bottom} - 260")
+        if mobile:
+            cdp = page.context.new_cdp_session(page)
+            cdp.send("Input.dispatchTouchEvent", {
+                "type": "touchStart", "touchPoints": [{"x": 195, "y": 715}],
+            })
+            for y in (630, 570):
+                cdp.send("Input.dispatchTouchEvent", {
+                    "type": "touchMove", "touchPoints": [{"x": 195, "y": y}],
+                })
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        else:
+            page.mouse.wheel(0, 95)
+        page.wait_for_selector(".wave-running", state="attached")
+        assert page.locator("main").get_attribute("inert") is not None
+        page.wait_for_timeout(800)
+        page.screenshot(path=str(out / f"{prefix}-wave.png"))
+        page.wait_for_selector("html:not(.wave-running)", state="attached")
+        assert page.evaluate("scrollY") == 0
+        assert page.evaluate("location.hash") == ""
+        assert opacity(page.locator(".sky-copy")) == 1
+        assert page.locator("main").get_attribute("inert") is None
+        assert page.locator("a.email-pill").get_attribute("href").startswith("mailto:")
+        assert not errors, errors
+        print(f"PASS {prefix}: opening, reversible glyphs and dust, aligned About, wave and return")
+        page.close()
+
+    reduced = browser.new_page(reduced_motion="reduce")
+    reduced.goto(url)
+    assert reduced.locator(".journey-enabled,.intro-active").count() == 0
+    assert reduced.get_by_role("link", name="プロフィールに戻る").is_visible()
+    print("PASS reduced motion fallback")
+    browser.close()

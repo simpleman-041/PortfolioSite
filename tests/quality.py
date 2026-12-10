@@ -9,7 +9,7 @@ import os
 
 root = Path(__file__).resolve().parent.parent
 old = root.parent / 'Portfolio_v2_動作プレビュー.html'
-html = root.parent / 'Portfolio_v3_動作プレビュー.html'
+html = Path(os.environ.get('PORTFOLIO_PREVIEW', root.parent / 'Portfolio_v3_動作プレビュー.html')).resolve()
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *_): pass
 server = ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root)))
@@ -70,8 +70,9 @@ with sync_playwright() as q:
     y=root_y();p.keyboard.press('ArrowUp');p.wait_for_timeout(120);assert abs(root_y()-y)<3
     p.wait_for_selector('html:not(.wave-running)')
     assert p.locator('main').get_attribute('inert') is None
-    assert p.evaluate('document.activeElement.id')=='profile'
-    assert abs(root_y()-p.locator('#profile').evaluate('e=>e.offsetTop'))<5
+    assert p.evaluate('document.activeElement.id')=='sky-title'
+    assert root_y()==0
+    assert p.evaluate('location.hash')==''
     assert not errors,errors
-    print('PASS wave: background disabled, keyboard input held, focus restored on landing.')
+    print('PASS wave: background disabled, keyboard input held, focus restored at the opening.')
     b.close()
