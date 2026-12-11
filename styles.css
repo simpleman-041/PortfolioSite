@@ -1113,12 +1113,13 @@ a:focus-visible {
   pointer-events: auto;
 }
 
+.wave-running #contact > :not(.return-profile, .contact-decor) {
+  --wave-lift-scale: 1.15;
+}
+
 .wave-running #contact > :not(.return-profile, .contact-decor),
 .wave-running .contact-decor img {
-  transform: translate(
-    calc(var(--wave-weight, 1) * var(--wave-drift, 0px)),
-    calc(var(--wave-weight, 1) * var(--wave-lift, 0px))
-  ) rotate(calc(var(--wave-weight, 1) * var(--wave-tilt, 0deg)));
+  transform: var(--wave-motion, none);
   opacity: var(--wave-text-opacity, 1);
 }
 

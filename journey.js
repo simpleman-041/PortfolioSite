@@ -21,8 +21,12 @@
     dustGrainDensityEnd: .51,
     dustCoverStart: .77,
     photoIntervalMs: 340,
-    wavePushDelayMs: 600,
-    wavePushRampMs: 200,
+    waveDecorDelayMs: 1500,
+    wavePushRampMs: 100,
+    waveTextDelayMs: 1100,
+    waveTextStaggerMs: 150,
+    waveLiftFactor: .70,
+    waveSwaySpeed: .60,
     waveCoverMs: 2300,
     waveTotalMs: 3200,
     waveOpacity: .48,
@@ -46,6 +50,7 @@
   const projects = document.getElementById("projects");
   const collage = document.getElementById("about-photos");
   const contact = document.getElementById("contact");
+  const waveText = [...contact.querySelectorAll("#contact-title, #contact-message, #contact-email, .ending-note")].reverse();
   const particles = hero.querySelector("canvas");
   const dust = document.querySelector(".sandstorm");
   const wave = document.querySelector(".wave-cover");
@@ -454,16 +459,85 @@
     ctx.restore();
   }
 
+  function createFloaters() {
+    const elements = [...waveText, ...contact.querySelectorAll(".contact-decor img")];
+    return elements.map((element, index) => {
+      const style = getComputedStyle(element);
+      const delay = index < waveText.length
+        ? TUNE.waveTextDelayMs + index * TUNE.waveTextStaggerMs : TUNE.waveDecorDelayMs;
+      return {
+        element, delay, phase: index * 2.4, rate: 1 + .13 * Math.sin(index * 1.7),
+        weight: Number(style.getPropertyValue("--wave-weight") || 1),
+        liftScale: Number(style.getPropertyValue("--wave-lift-scale") || 1),
+        drift: 0, tilt: 0, offsetX: 0, offsetY: 0, vx: 0, vy: 0
+      };
+    });
+  }
+
+  function updateFloaters(time, progress) {
+    const { floaters, lastTime } = waveState;
+    waveState.lastTime = time;
+    // Read the rendered boxes together, including rotation and responsive layout.
+    const boxes = floaters.map(body => body.element.getBoundingClientRect());
+    const forces = boxes.map(() => ({ x: 0, y: 0 }));
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i], b = boxes[j];
+        const dx = (a.left + a.right - b.left - b.right) / 2;
+        const dy = (a.top + a.bottom - b.top - b.bottom) / 2;
+        const overlapX = (a.width + b.width) / 2 - Math.abs(dx);
+        const overlapY = (a.height + b.height) / 2 - Math.abs(dy);
+        const depth = Math.min(overlapX, overlapY);
+        if (depth <= 0) continue;
+        // Blend contact normals near corners and limit pressure on deep overlaps.
+        const horizontal = easing(overlapY - overlapX, -12, 12);
+        const pressure = 440 * Math.tanh(depth / 14);
+        const fx = pressure * horizontal * Math.tanh(dx / 8);
+        const fy = pressure * (1 - horizontal) * Math.tanh(dy / 8);
+        forces[i].x += fx;
+        forces[j].x -= fx;
+        forces[i].y += fy;
+        forces[j].y -= fy;
+      }
+    }
+
+    for (const [index, body] of floaters.entries()) {
+      if (time <= body.delay) continue;
+      const age = time - body.delay;
+      const dt = Math.min(50, age, time - lastTime) / 1000;
+      const push = easing(age, 0, TUNE.wavePushRampMs) * progress * body.weight;
+      const sway = age / 138 * TUNE.waveSwaySpeed * body.rate + body.phase;
+      const drift = 13 * push * (.78 * Math.sin(sway) + .22 * Math.sin(.53 * sway + body.phase));
+      const spin = age / 315 / body.rate + 1.3 * body.phase;
+      const tilt = 2.7 * push * (.8 * Math.sin(spin) + .2 * Math.sin(.63 * spin + body.phase));
+      const follow = -Math.expm1(-dt / .08);
+      body.drift += (drift - body.drift) * follow;
+      body.tilt += (tilt - body.tilt) * follow;
+
+      // Damped contact response preserves velocity between frames.
+      const steps = Math.max(1, Math.ceil(dt * 120));
+      const step = dt / steps;
+      for (let n = 0; n < steps; n++) {
+        body.vx += (forces[index].x - 32 * body.offsetX - 12 * body.vx) * step;
+        body.vy += (forces[index].y - 32 * body.offsetY - 12 * body.vy) * step;
+        body.offsetX += body.vx * step;
+        body.offsetY += body.vy * step;
+      }
+      const lift = -.24 * innerHeight * TUNE.waveLiftFactor * body.weight * body.liftScale
+        * easing(time, body.delay, TUNE.waveCoverMs);
+      css(body.element, "--wave-motion", `translate(${body.drift + body.offsetX}px, ${lift + body.offsetY}px) rotate(${body.tilt}deg)`);
+    }
+  }
+
   function stopWave() {
     if (!waveState) return;
-    const { crossed, keyboard, priorFocus } = waveState;
+    const { crossed, keyboard, priorFocus, floaters } = waveState;
     waveState = null;
     cancelAnimationFrame(waveFrame);
     root.classList.remove("wave-running");
     wave.dataset.active = "false";
-    for (const property of ["--wave-lift", "--wave-drift", "--wave-tilt", "--wave-text-opacity"]) {
-      contact.style.removeProperty(property);
-    }
+    contact.style.removeProperty("--wave-text-opacity");
+    for (const body of floaters) body.element.style.removeProperty("--wave-motion");
     if (!root.classList.contains("intro-active")) main.inert = false;
     downInputUntil = 0;
     const target = crossed ? (keyboard || priorFocus ? anchor : null) : priorFocus;
@@ -487,6 +561,8 @@
     wave.dataset.active = "true";
     main.inert = true;
     root.classList.add("wave-running");
+    waveState.floaters = createFloaters();
+    waveState.lastTime = 0;
     waveFrame = requestAnimationFrame(waveTick);
   }
 
@@ -512,12 +588,8 @@
       if (location.hash) history.replaceState(history.state, "", location.href.split("#")[0]);
       moveToCoast();
     }
-    if (!covered && time >= TUNE.wavePushDelayMs) {
-      const push = easing(time, TUNE.wavePushDelayMs, TUNE.wavePushDelayMs + TUNE.wavePushRampMs);
-      const lift = -.24 * innerHeight * easing(progress, .12, 1) * push;
-      css(contact, "--wave-lift", lift + "px");
-      css(contact, "--wave-drift", Math.sin(time / 138) * 13 * progress * push + "px");
-      css(contact, "--wave-tilt", Math.sin(time / 171) * 2.7 * progress * push + "deg");
+    if (!covered && time >= Math.min(TUNE.waveDecorDelayMs, TUNE.waveTextDelayMs)) {
+      updateFloaters(time, progress);
       css(contact, "--wave-text-opacity", unit(1 - easing(progress, .68, .96)));
     }
     if (time >= TUNE.waveTotalMs) stopWave();
