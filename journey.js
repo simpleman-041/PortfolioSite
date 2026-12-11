@@ -7,7 +7,8 @@
     sceneThreshold: 48,
     touchThreshold: 36,
     gestureGapMs: 180,
-    flightTravelMs: 2200,
+    flightTravelMs: 2700,
+    flightReturnMs: 2200,
     coastTravelMs: 1450,
     sectionTravelMs: 560,
     glyphStart: .20,
@@ -19,11 +20,11 @@
     dustDensityEnd: .82,
     dustGrainDensityEnd: .51,
     dustCoverStart: .77,
-    photoIntervalMs: 480,
+    photoIntervalMs: 340,
     waveCoverMs: 2300,
     waveTotalMs: 3200,
-    waveOpacity: .63,
-    waveCoveredOpacity: .96,
+    waveOpacity: .48,
+    waveCoveredOpacity: .87,
     waveVeilStart: .83
   });
 
@@ -233,14 +234,18 @@
   }
 
   function schedulePhotoPlacement() {
-    const photos = [...collage.querySelectorAll(":scope > figure")];
+    const photos = [...collage.querySelectorAll(":scope > figure:not(.collage-shell, .collage-stone, .collage-portrait)")];
+    const portrait = collage.querySelector(".collage-portrait");
+    if (portrait) photos.push(portrait);
     const elapsed = performance.now() - photosStarted;
+    let sequenceMs = 0;
     photos.forEach((photo, index) => {
-      css(photo, "--photo-delay", index * TUNE.photoIntervalMs - elapsed + "ms");
+      const start = photo === portrait ? sequenceMs : index * TUNE.photoIntervalMs;
+      const duration = getComputedStyle(photo).getPropertyValue("--photo-place-duration").trim();
+      const durationMs = parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000);
+      css(photo, "--photo-delay", start - elapsed + "ms");
+      sequenceMs = Math.max(sequenceMs, start + durationMs);
     });
-    const duration = getComputedStyle(collage).getPropertyValue("--photo-place-duration").trim();
-    const durationMs = parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000);
-    const sequenceMs = (photos.length - 1) * TUNE.photoIntervalMs + durationMs;
     clearTimeout(photosTimer);
     photosTimer = setTimeout(finishPhotoPlacement, Math.max(0, sequenceMs - elapsed) + 50);
   }
@@ -559,7 +564,8 @@
     let layout = geometry;
     let target = destination();
     const isFlight = Math.min(from, target) < anchor.offsetTop - 2;
-    const duration = isFlight ? TUNE.flightTravelMs :
+    const flightTime = direction > 0 ? TUNE.flightTravelMs : TUNE.flightReturnMs;
+    const duration = isFlight ? flightTime :
       Math.min(from, target) < geometry.dustEnd - 2 ? TUNE.coastTravelMs : TUNE.sectionTravelMs;
     sceneDirection = direction;
     downInputUntil = 0;
@@ -682,9 +688,13 @@
   window.addEventListener("resize", refresh, { passive: true });
   reduced.addEventListener("change", configure);
   compact.addEventListener("change", refresh);
-  if (document.fonts) {
-    document.fonts.ready.then(refresh);
-    document.fonts.addEventListener("loadingdone", refresh);
+  if (document.fonts && !document.fonts.check('300 16px "Montserrat"')) {
+    document.fonts.load('300 16px "Montserrat"').then(() => {
+      if (geometry && !reduced.matches) {
+        sampleGlyphs(pin.clientWidth, pin.offsetHeight);
+        requestPaint();
+      }
+    }).catch(() => {}); // Initial measurements already cover the fallback font.
   }
   configure();
 })();

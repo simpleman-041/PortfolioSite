@@ -22,6 +22,13 @@ html = (root / "index.html").read_text()
 css = (root / "styles.css").read_text()
 css = re.sub(r'url\("(img/web/[^"]+)"\)', lambda match: f'url("{data(match[1])}")', css)
 
+font_path = "fonts/montserrat-latin.woff2"
+font_url = "data:font/woff2;base64," + base64.b64encode((root / font_path).read_bytes()).decode("ascii")
+css = css.replace(font_path, font_url)
+html = html.replace(font_path, font_url)
+license_text = (root / "fonts/OFL.txt").read_text(encoding="utf-8")
+html = html.replace("</head>", f'<script type="text/plain" id="font-license">{license_text}</script>\n  </head>')
+
 content = json.loads((root / "content.json").read_text())
 html = mark_snapshot(html, content)
 html = re.sub(r'href="(img/web/[^"]+)"', lambda match: f'href="{data(match[1])}"', html)
@@ -56,6 +63,7 @@ files = [
     )
 ]
 files += list((root / "img/web").glob("*.webp"))
+files += [root / font_path, root / "fonts/OFL.txt"]
 files += list((root / "docs").glob("*"))
 files += list((root / "tests").glob("*.py"))
 

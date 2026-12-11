@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: optional;
+  src: url("fonts/montserrat-latin.woff2") format("woff2");
+}
+
 /* 配色・フォント・演出の設定 */
 :root {
   color-scheme: light;
@@ -30,7 +38,7 @@
   --intro-bloom-start: calc(var(--intro-spread-start) + var(--intro-horizontal));
   --intro-fade-start: calc(var(--intro-bloom-start) + var(--intro-vertical));
 
-  --photo-place-duration: 340ms;
+  --photo-place-duration: 200ms;
   --photo-entry-scale: 1.20;
   --photo-entry-x: 1.35rem;
   --photo-entry-y: -1.9rem;
@@ -511,10 +519,10 @@ a:focus-visible {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .journey-enabled .collage[data-photo-placement="pending"] > figure {
+  .journey-enabled .collage[data-photo-placement="pending"] > figure:not(.collage-shell, .collage-stone) {
     opacity: 0;
   }
-  .journey-enabled .collage[data-photo-placement="playing"] > figure {
+  .journey-enabled .collage[data-photo-placement="playing"] > figure:not(.collage-shell, .collage-stone) {
     animation: photo-place var(--photo-place-duration) var(--photo-delay, 0ms) both;
   }
 }
@@ -717,6 +725,7 @@ a:focus-visible {
 }
 
 .project-links .external-link {
+  background-color: rgb(18 49 64 / 82%);
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -725,14 +734,13 @@ a:focus-visible {
   text-underline-offset: .18em;
 }
 
+.project-links .external-link:is(:hover, :focus-visible, :active) {
+  background-color: rgb(23 66 84 / 91%);
+}
+
 .project-picture {
-  --card-engaged: 0;
   --card-x: 36px;
-  --card-y: -10px;
-  --card-extra-x: 16px;
-  --card-extra-y: 17px;
-  --card-image-rise: -12px;
-  --card-move-duration: 280ms;
+  --card-y: 10px;
   grid-area: picture;
   position: relative;
   isolation: isolate;
@@ -742,10 +750,7 @@ a:focus-visible {
   position: absolute;
   content: "";
   inset: 0;
-  transform: translate(
-    calc(var(--card-x) + var(--card-engaged) * var(--card-extra-x)),
-    calc(var(--card-y) + var(--card-engaged) * var(--card-extra-y))
-  );
+  transform: translate(var(--card-x), var(--card-y));
   background: var(--sand-backing);
   border: 1px solid var(--sand-border);
   border-radius: var(--frame-radius);
@@ -755,7 +760,6 @@ a:focus-visible {
 
 .project:nth-child(even) .project-picture {
   --card-x: -17px;
-  --card-extra-x: -16px;
 }
 
 .project-picture img {
@@ -811,11 +815,17 @@ a:focus-visible {
 
 .contact-decor img {
   width: clamp(4.2rem, 12vw, 10.5rem);
+  height: auto;
+  padding: clamp(3px, .5vw, 8px);
+  background: var(--sand-frame);
+  border: 1px solid var(--sand-border);
+  border-radius: var(--frame-radius);
+  transform: rotate(-8deg);
 }
 
 .contact-decor img + img {
   width: clamp(3.6rem, 10vw, 8.6rem);
-  translate: 0 1.3rem;
+  transform: translateY(1.3rem) rotate(6deg);
 }
 
 #contact-message {
@@ -859,25 +869,7 @@ a:focus-visible {
   display: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .project-picture img, .project-picture::before {
-    transition: transform var(--card-move-duration) ease-out;
-  }
-  .project-picture img {
-    transform: translate(
-      calc(-.75 * var(--card-engaged) * var(--card-extra-x)),
-      calc(var(--card-engaged) * var(--card-image-rise))
-    );
-  }
-  .project-picture:active {
-    --card-engaged: 1;
-  }
-}
-
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .project-picture:hover {
-    --card-engaged: 1;
-  }
   a.email-pill {
     transition: transform .2s ease-out;
   }

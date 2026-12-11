@@ -162,12 +162,16 @@ with sync_playwright() as playwright:
         assert opacity(page.locator(".flight-pin")) == 0
         assert opacity(page.locator("#about")) == 1
         assert page.locator(".collage").get_attribute("data-photo-placement") == "playing"
-        photos = page.locator(".collage > figure")
+        photos = page.locator(".collage > figure:not(.collage-shell, .collage-stone)")
+        assert page.locator(".collage-shell, .collage-stone").evaluate_all("""decor =>
+          decor.every(el => getComputedStyle(el).opacity === "1" && getComputedStyle(el).animationName === "none")""")
         assert opacity(photos.last) == 0
         delays = photos.evaluate_all("photos => photos.map(photo => parseFloat(photo.style.getPropertyValue('--photo-delay')))")
-        assert len(delays) == 10
-        assert all(abs(end - start - 480) < .001 for start, end in zip(delays, delays[1:]))
-        assert photos.nth(7).evaluate("el => getComputedStyle(el).animationDuration") == "0.54s"
+        assert len(delays) == 8
+        assert all(abs(end - start - 340) < .01 for start, end in zip(delays, delays[1:-1]))
+        assert abs(delays[-1] - delays[-2] - 200) < .01
+        assert photos.first.evaluate("el => getComputedStyle(el).animationDuration") == "0.2s"
+        assert page.locator(".collage-portrait").evaluate("el => getComputedStyle(el).animationDuration") == "0.54s"
         page.wait_for_selector('.collage[data-photo-placement="done"]', state="attached")
         assert page.evaluate("""Math.abs(document.querySelector(".collage-portrait").getBoundingClientRect().bottom
             - document.querySelector(".about-details").getBoundingClientRect().top) < 2""")
@@ -197,12 +201,11 @@ with sync_playwright() as playwright:
         first.scroll_into_view_if_needed()
         if not mobile:
             first.hover()
-            page.wait_for_function("""() => {
-              const picture = document.querySelector(".project-picture");
-              const offsets = style => new DOMMatrix(getComputedStyle(...style).transform);
-              return offsets([picture.querySelector("img")]).m41 < -10 &&
-                offsets([picture, "::before"]).m41 > 46;
-            }""")
+        assert pictures.evaluate_all("""els => els.every((el, i) => {
+          const offset = new DOMMatrix(getComputedStyle(el, "::before").transform);
+          return getComputedStyle(el.querySelector("img")).transform === "none" &&
+            offset.m42 === 10 && (i % 2 ? offset.m41 < 0 : offset.m41 > 0);
+        })""")
         scroll(page, 'document.getElementById("projects").getBoundingClientRect().top + scrollY')
         page.screenshot(path=str(out / f"{prefix}-projects.png"))
 
@@ -211,6 +214,16 @@ with sync_playwright() as playwright:
         assert compose.netloc == "mail.google.com"
         assert parse_qs(compose.query) == {"tf": ["cm"], "to": ["learnectproject@gmail.com"]}
         assert page.locator(".contact-decor img").count() == 2
+        assert page.locator(".contact-decor img").evaluate_all("""imgs => {
+          const center = [...document.querySelectorAll("#contact-title, #contact-message, .email-pill")];
+          return imgs.every((img, i) => {
+            const a = img.getBoundingClientRect();
+            return img.src.endsWith(i ? "cosplayer.webp" : "cute_dog02.webp") && center.every(node => {
+              const b = node.getBoundingClientRect();
+              return a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right;
+            });
+          });
+        }""")
         page.screenshot(path=str(out / f"{prefix}-contact.png"))
 
         page.evaluate("""() => {
