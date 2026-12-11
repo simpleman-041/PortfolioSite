@@ -21,6 +21,8 @@
     dustGrainDensityEnd: .51,
     dustCoverStart: .77,
     photoIntervalMs: 340,
+    wavePushDelayMs: 600,
+    wavePushRampMs: 200,
     waveCoverMs: 2300,
     waveTotalMs: 3200,
     waveOpacity: .48,
@@ -308,7 +310,9 @@
     }
     css(journey, "--cloud-interior", unit(.90 * easing(sky, .26, .48) * (1 - easing(sky, .48, .72))));
 
-    const descent = easing(sky, .77, 1);
+    const coastProgress = phase(sky, .77, 1);
+    // Reach peak descent speed earlier and taper smoothly to a stop.
+    const descent = 1 - (1 - coastProgress) ** 3 * (1 + 3 * coastProgress);
     const landed = y >= flight;
     css(coast, "--coast-y", 100 * (1 - descent) + "%");
     css(coast, "--coast-feather", 38 * (1 - descent) + "%");
@@ -508,11 +512,12 @@
       if (location.hash) history.replaceState(history.state, "", location.href.split("#")[0]);
       moveToCoast();
     }
-    if (!covered) {
-      const lift = -.24 * innerHeight * easing(progress, .12, 1);
+    if (!covered && time >= TUNE.wavePushDelayMs) {
+      const push = easing(time, TUNE.wavePushDelayMs, TUNE.wavePushDelayMs + TUNE.wavePushRampMs);
+      const lift = -.24 * innerHeight * easing(progress, .12, 1) * push;
       css(contact, "--wave-lift", lift + "px");
-      css(contact, "--wave-drift", Math.sin(time / 138) * 13 * progress + "px");
-      css(contact, "--wave-tilt", Math.sin(time / 171) * 2.7 * progress + "deg");
+      css(contact, "--wave-drift", Math.sin(time / 138) * 13 * progress * push + "px");
+      css(contact, "--wave-tilt", Math.sin(time / 171) * 2.7 * progress * push + "deg");
       css(contact, "--wave-text-opacity", unit(1 - easing(progress, .68, .96)));
     }
     if (time >= TUNE.waveTotalMs) stopWave();

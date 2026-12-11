@@ -22,7 +22,7 @@ html = Path(
 class Quiet(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/fonts/montserrat-latin.woff2":
-            sleep(1.1)
+            sleep(2.45)
         super().do_GET()
 
     def log_message(self, *_):
@@ -46,9 +46,18 @@ with sync_playwright() as playwright:
     exe = os.environ.get("CHROMIUM")
     browser = playwright.chromium.launch(args=args, **({"executable_path": exe} if exe else {}))
 
-    # A downloaded optional font can still leave the title painted in Arial.
-    # Ask Chrome which face supplied the glyphs, including after a reload.
+    # Check the first visible frame, then ask Chrome which face supplied the glyphs.
     page = browser.new_page()
+    page.add_init_script("""document.addEventListener('DOMContentLoaded', () => {
+      const intro = document.querySelector(".intro");
+      function checkReveal() {
+        const covered = getComputedStyle(intro).display !== "none" && Number(getComputedStyle(intro).opacity) === 1;
+        const titleHidden = getComputedStyle(document.querySelector(".sky-copy")).visibility === "hidden";
+        if (covered || titleHidden) requestAnimationFrame(checkReveal);
+        else window.fontReadyAtReveal = document.fonts.check('300 16px "Montserrat"');
+      }
+      requestAnimationFrame(checkReveal);
+    });""")
     cdp = page.context.new_cdp_session(page)
     for domain in ("DOM", "CSS", "Network"):
         cdp.send(domain + ".enable")
@@ -60,6 +69,8 @@ with sync_playwright() as playwright:
             page.goto(url)
         page.evaluate("document.fonts.ready")
         page.wait_for_selector("html:not(.intro-active)", state="attached")
+        page.wait_for_function("window.fontReadyAtReveal !== undefined")
+        assert page.evaluate("window.fontReadyAtReveal")
         root_node = cdp.send("DOM.getDocument")["root"]["nodeId"]
         title = cdp.send("DOM.querySelector", {"nodeId": root_node, "selector": "#sky-title span"})
         faces = cdp.send("CSS.getPlatformFontsForNode", title)["fonts"]

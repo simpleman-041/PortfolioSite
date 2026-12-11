@@ -27,7 +27,7 @@ HTML/CSS/JavaScriptとJSONで構成したポートフォリオサイトの実装
 | 雲を抜けるまでのスクロール距離 | `styles.css` の `--flight-length`（PC 280svh、スマホ235svh）。 |
 | 海岸で留まる距離、カードの位置 | `styles.css` の `--landing-hold`、`--handoff-length` と `.project-picture`。 |
 | 粒子・雲・波の動き | `journey.js` 冒頭の `TUNE` と各演出の描画関数。文字粒子の区間は150svh、波は全体3.2秒。 |
-| 写真を貼り付ける間隔と枠の色 | 開始間隔は `journey.js` の `TUNE.photoIntervalMs`（0.34秒）。通常の写真は0.20秒で貼り付け、最後の写真の完了直後に本人の切り抜きを0.84秒で配置する。貝と石は初めから表示する。動作の長さと共通配色は `styles.css` の変数。 |
+| 写真を貼り付ける間隔と枠の色 | 開始間隔は `journey.js` の `TUNE.photoIntervalMs`（0.34秒）。通常の写真は0.20秒で貼り付け、最後の写真の完了直後に本人の切り抜きを1.34秒で配置する。貝と石は初めから表示する。動作の長さと共通配色は `styles.css` の変数。 |
 | 砂浜の写真配置とVolunteerの差し替え | 配置は `styles.css` の `.collage-*`。Volunteer画像は `content.json` の `position: "volunteer"` の `src` を更新し、`py build_content.py` を実行する。 |
 | 波の見た目 | `img/web/wave.webp` の水面部分を使用し、波頭と泡はCanvasで描画する。 |
 

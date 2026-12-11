@@ -15,9 +15,9 @@
   --sand-backing: #e7cda9;
   --sand-border: #8c614b55;
   --sand-caption: #462f24;
-  --project-link-bg: rgb(209 222 193 / 94%);
-  --project-link-active: rgb(187 205 169 / 97%);
-  --project-link-ink: #273d2c;
+  --project-link-bg: rgb(195 217 230 / 94%);
+  --project-link-active: rgb(167 200 219 / 97%);
+  --project-link-ink: #203b4e;
   --frame-radius: .42rem;
 
   --hero-font: "Montserrat", sans-serif;
@@ -227,6 +227,10 @@ a:focus-visible {
   font-family: var(--hero-font);
   background-color: #2878ad;
   background-image: url("img/web/inthesky.webp");
+}
+
+.hero-font-pending :is(.sky-copy, .scroll-note) {
+  visibility: hidden;
 }
 
 .sky-copy {
@@ -498,7 +502,7 @@ a:focus-visible {
 }
 
 .collage-portrait {
-  --photo-place-duration: 840ms;
+  --photo-place-duration: 1340ms;
   inset: auto auto 0 42%;
   width: 31%;
   z-index: 3;
@@ -730,13 +734,13 @@ a:focus-visible {
 .project-links .external-link {
   color: var(--project-link-ink);
   background-color: var(--project-link-bg);
-  border: 1px solid #76866c;
+  border: 1px solid #6b879a;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   padding: .6rem 1.1rem;
   font-size: clamp(1rem, 1.43vw, 1.23rem);
-  text-underline-offset: .18em;
+  text-decoration: none;
 }
 
 .project-links .external-link:is(:hover, :focus-visible, :active) {
@@ -788,12 +792,13 @@ a:focus-visible {
 
 /* Let's Talk!のレイアウト */
 .contact.content-width {
-  width: min(90%, 65rem);
+  width: min(95%, 94rem);
 }
 
 .contact {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr);
   justify-items: center;
   align-content: start;
   row-gap: clamp(1.15rem, 4svh, 3rem);
@@ -808,25 +813,38 @@ a:focus-visible {
   font-size: clamp(3.3rem, 10.3vw, 10rem);
 }
 
+.contact > :not(.contact-decor) {
+  grid-column: 1 / -1;
+}
+
+.contact > :is(#contact-title, #contact-message) {
+  grid-column: 2;
+}
+
 .contact-decor {
-  position: absolute;
-  inset-inline: calc(50% - min(46vw, 49rem));
-  inset-block-start: clamp(13rem, 37svh, 22rem);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  pointer-events: none;
+  display: contents;
 }
 
 .contact-decor img {
-  width: clamp(8rem, 18vw, 16rem);
+  --wave-weight: .78;
+  position: absolute;
+  grid-area: 1 / 1 / 3 / 2;
+  inset-block: 0;
+  inset-inline-start: 0;
+  margin-block: auto;
+  width: 87%;
   height: auto;
-  transform: rotate(-8deg);
+  pointer-events: none;
+  rotate: -8deg;
 }
 
 .contact-decor img + img {
-  width: clamp(7.5rem, 17vw, 15rem);
-  transform: translateY(1.3rem) rotate(6deg);
+  --wave-weight: 1.04;
+  grid-column: 3 / 4;
+  inset-inline: auto 0;
+  width: 83%;
+  translate: 0 .9rem;
+  rotate: 6deg;
 }
 
 #contact-message {
@@ -839,8 +857,7 @@ a:focus-visible {
   display: inline-block;
   max-width: 100%;
   color: #161514;
-  text-decoration: underline;
-  text-underline-offset: .16em;
+  text-decoration: none;
   background: var(--sand-frame);
   font-size: clamp(1rem, 2.3vw, 2.1rem);
   font-weight: 700;
@@ -1041,7 +1058,7 @@ a:focus-visible {
 }
 
 .journey-enabled .coast[data-name-entering="true"] #profile-title {
-  transition: opacity 300ms linear;
+  transition: opacity 1100ms linear;
 }
 
 .journey-enabled .coast-copy > :not(#profile-title) {
@@ -1096,7 +1113,8 @@ a:focus-visible {
   pointer-events: auto;
 }
 
-.wave-running #contact > :not(.return-profile, .contact-decor) {
+.wave-running #contact > :not(.return-profile, .contact-decor),
+.wave-running .contact-decor img {
   transform: translate(
     calc(var(--wave-weight, 1) * var(--wave-drift, 0px)),
     calc(var(--wave-weight, 1) * var(--wave-lift, 0px))
@@ -1203,17 +1221,14 @@ a:focus-visible {
   .contact {
     overflow-wrap: anywhere;
   }
-  .contact-decor {
-    position: relative;
-    inset: auto;
-    order: 1;
-    width: 100%;
+  .contact > #contact-message {
+    grid-column: 1 / -1;
   }
   .contact-decor img {
-    width: clamp(5.6rem, 28vw, 9rem);
+    grid-row-end: 2;
   }
   .contact-decor img + img {
-    width: clamp(5.25rem, 26vw, 8.5rem);
+    translate: 0 .15rem;
   }
 }
 

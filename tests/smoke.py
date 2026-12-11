@@ -171,7 +171,7 @@ with sync_playwright() as playwright:
         assert all(abs(end - start - 340) < .01 for start, end in zip(delays, delays[1:-1]))
         assert abs(delays[-1] - delays[-2] - 200) < .01
         assert photos.first.evaluate("el => getComputedStyle(el).animationDuration") == "0.2s"
-        assert page.locator(".collage-portrait").evaluate("el => getComputedStyle(el).animationDuration") == "0.84s"
+        assert page.locator(".collage-portrait").evaluate("el => getComputedStyle(el).animationDuration") == "1.34s"
         page.wait_for_selector('.collage[data-photo-placement="done"]', state="attached")
         assert page.evaluate("""Math.abs(document.querySelector(".collage-portrait").getBoundingClientRect().bottom
             - document.querySelector(".about-details").getBoundingClientRect().top) < 2""")
@@ -197,6 +197,9 @@ with sync_playwright() as playwright:
         page.wait_for_function('document.querySelector(".project-picture.portrait img").naturalWidth === 794')
         assert busfactor.evaluate("img => img.naturalHeight === 887 && getComputedStyle(img).aspectRatio === 'auto'")
         assert page.locator(".project-links a").first.bounding_box()["height"] >= 44
+        assert page.locator(".project-links a").evaluate_all(
+            'links => links.every(link => getComputedStyle(link).textDecorationLine === "none")'
+        )
         first = pictures.first
         first.scroll_into_view_if_needed()
         if not mobile:
@@ -213,12 +216,20 @@ with sync_playwright() as playwright:
         compose = urlsplit(page.locator("a.email-pill").get_attribute("href"))
         assert compose.netloc == "mail.google.com"
         assert parse_qs(compose.query) == {"tf": ["cm"], "to": ["learnectproject@gmail.com"]}
+        for selector, lines in (("#contact-title", 1), ("#contact-message", 3)):
+            assert page.locator(selector).evaluate("""(el, lines) =>
+              Math.abs(el.getBoundingClientRect().height - lines * parseFloat(getComputedStyle(el).lineHeight)) < 1
+            """, lines)
         assert page.locator(".contact-decor img").count() == 2
         assert page.locator(".contact-decor img").evaluate_all("""imgs => {
           const center = [...document.querySelectorAll("#contact-title, #contact-message, .email-pill")];
+          const title = center[0].getBoundingClientRect();
+          const message = center[1].getBoundingClientRect();
           return imgs.every((img, i) => {
             const a = img.getBoundingClientRect();
-            return img.src.endsWith(i ? "cosplayer.webp" : "cute_dog02.webp") && center.every(node => {
+            const besideCopy = i ? a.left >= title.right : a.right <= title.left;
+            return besideCopy && a.top < message.bottom && a.bottom > title.top &&
+              img.src.endsWith(i ? "cosplayer.webp" : "cute_dog02.webp") && center.every(node => {
               const b = node.getBoundingClientRect();
               return a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right;
             });
@@ -251,6 +262,10 @@ with sync_playwright() as playwright:
         assert page.locator("main").get_attribute("inert") is not None
         page.wait_for_timeout(1150)
         page.screenshot(path=str(out / f"{prefix}-wave.png"))
+        page.wait_for_function("""[...document.querySelectorAll(".contact-decor img")].every(img => {
+          const style = getComputedStyle(img);
+          return Number(style.opacity) < .9 && new DOMMatrix(style.transform).m42 < -20;
+        })""")
         page.wait_for_selector("html:not(.wave-running)", state="attached")
         assert 3150 <= page.evaluate("window.waveElapsed") <= 3500
         assert page.locator("#profile").evaluate("el => Math.abs(el.getBoundingClientRect().top) < 2")
@@ -258,6 +273,8 @@ with sync_playwright() as playwright:
         assert opacity(page.locator("#profile-title")) == 1
         assert page.locator(".intro-active").count() == 0
         assert page.locator("main").get_attribute("inert") is None
+        assert page.locator(".contact-decor img").evaluate_all("""imgs => imgs.every(img =>
+          getComputedStyle(img).transform === "none" && getComputedStyle(img).opacity === "1")""")
 
         # Large scrolls and a viewport change still leave the scene reversible.
         page.set_viewport_size({"width": size[0] + 36, "height": size[1] - 64})
