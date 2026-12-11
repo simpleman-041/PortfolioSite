@@ -171,7 +171,7 @@ with sync_playwright() as playwright:
         assert all(abs(end - start - 340) < .01 for start, end in zip(delays, delays[1:-1]))
         assert abs(delays[-1] - delays[-2] - 200) < .01
         assert photos.first.evaluate("el => getComputedStyle(el).animationDuration") == "0.2s"
-        assert page.locator(".collage-portrait").evaluate("el => getComputedStyle(el).animationDuration") == "0.54s"
+        assert page.locator(".collage-portrait").evaluate("el => getComputedStyle(el).animationDuration") == "0.84s"
         page.wait_for_selector('.collage[data-photo-placement="done"]', state="attached")
         assert page.evaluate("""Math.abs(document.querySelector(".collage-portrait").getBoundingClientRect().bottom
             - document.querySelector(".about-details").getBoundingClientRect().top) < 2""")

@@ -2,7 +2,7 @@
   font-family: "Montserrat";
   font-style: normal;
   font-weight: 300 700;
-  font-display: optional;
+  font-display: block;
   src: url("fonts/montserrat-latin.woff2") format("woff2");
 }
 
@@ -15,6 +15,9 @@
   --sand-backing: #e7cda9;
   --sand-border: #8c614b55;
   --sand-caption: #462f24;
+  --project-link-bg: rgb(209 222 193 / 94%);
+  --project-link-active: rgb(187 205 169 / 97%);
+  --project-link-ink: #273d2c;
   --frame-radius: .42rem;
 
   --hero-font: "Montserrat", sans-serif;
@@ -495,7 +498,7 @@ a:focus-visible {
 }
 
 .collage-portrait {
-  --photo-place-duration: 540ms;
+  --photo-place-duration: 840ms;
   inset: auto auto 0 42%;
   width: 31%;
   z-index: 3;
@@ -725,7 +728,9 @@ a:focus-visible {
 }
 
 .project-links .external-link {
-  background-color: rgb(18 49 64 / 82%);
+  color: var(--project-link-ink);
+  background-color: var(--project-link-bg);
+  border: 1px solid #76866c;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -735,7 +740,7 @@ a:focus-visible {
 }
 
 .project-links .external-link:is(:hover, :focus-visible, :active) {
-  background-color: rgb(23 66 84 / 91%);
+  background-color: var(--project-link-active);
 }
 
 .project-picture {
@@ -805,7 +810,7 @@ a:focus-visible {
 
 .contact-decor {
   position: absolute;
-  inset-inline: max(-5vw, -5rem);
+  inset-inline: calc(50% - min(46vw, 49rem));
   inset-block-start: clamp(13rem, 37svh, 22rem);
   display: flex;
   justify-content: space-between;
@@ -814,17 +819,13 @@ a:focus-visible {
 }
 
 .contact-decor img {
-  width: clamp(4.2rem, 12vw, 10.5rem);
+  width: clamp(8rem, 18vw, 16rem);
   height: auto;
-  padding: clamp(3px, .5vw, 8px);
-  background: var(--sand-frame);
-  border: 1px solid var(--sand-border);
-  border-radius: var(--frame-radius);
   transform: rotate(-8deg);
 }
 
 .contact-decor img + img {
-  width: clamp(3.6rem, 10vw, 8.6rem);
+  width: clamp(7.5rem, 17vw, 15rem);
   transform: translateY(1.3rem) rotate(6deg);
 }
 
@@ -1039,6 +1040,10 @@ a:focus-visible {
   transform: translateY(var(--name-y, 24px));
 }
 
+.journey-enabled .coast[data-name-entering="true"] #profile-title {
+  transition: opacity 300ms linear;
+}
+
 .journey-enabled .coast-copy > :not(#profile-title) {
   visibility: var(--profile-visible, hidden);
 }
@@ -1199,14 +1204,16 @@ a:focus-visible {
     overflow-wrap: anywhere;
   }
   .contact-decor {
-    inset-inline: 0;
-    inset-block-start: clamp(19rem, 64svh, 37rem);
+    position: relative;
+    inset: auto;
+    order: 1;
+    width: 100%;
   }
   .contact-decor img {
-    width: clamp(3.6rem, 19vw, 6.5rem);
+    width: clamp(5.6rem, 28vw, 9rem);
   }
   .contact-decor img + img {
-    width: clamp(3rem, 16vw, 5.5rem);
+    width: clamp(5.25rem, 26vw, 8.5rem);
   }
 }
 

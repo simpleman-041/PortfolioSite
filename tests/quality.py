@@ -6,6 +6,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from time import sleep
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright
@@ -19,6 +20,11 @@ html = Path(
 
 
 class Quiet(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/fonts/montserrat-latin.woff2":
+            sleep(1.1)
+        super().do_GET()
+
     def log_message(self, *_):
         pass
 
@@ -39,6 +45,27 @@ with sync_playwright() as playwright:
     args = ["--no-sandbox", "--no-zygote", "--disable-dev-shm-usage"]
     exe = os.environ.get("CHROMIUM")
     browser = playwright.chromium.launch(args=args, **({"executable_path": exe} if exe else {}))
+
+    # A downloaded optional font can still leave the title painted in Arial.
+    # Ask Chrome which face supplied the glyphs, including after a reload.
+    page = browser.new_page()
+    cdp = page.context.new_cdp_session(page)
+    for domain in ("DOM", "CSS", "Network"):
+        cdp.send(domain + ".enable")
+    cdp.send("Network.setCacheDisabled", {"cacheDisabled": True})
+    for revisit in (False, True):
+        if revisit:
+            page.reload()
+        else:
+            page.goto(url)
+        page.evaluate("document.fonts.ready")
+        page.wait_for_selector("html:not(.intro-active)", state="attached")
+        root_node = cdp.send("DOM.getDocument")["root"]["nodeId"]
+        title = cdp.send("DOM.querySelector", {"nodeId": root_node, "selector": "#sky-title span"})
+        faces = cdp.send("CSS.getPlatformFontsForNode", title)["fonts"]
+        assert faces and all(face["isCustomFont"] and "Montserrat" in face["familyName"] for face in faces), faces
+    page.close()
+    print("PASS Montserrat renders after delayed delivery on first visit and reload.")
 
     # Offline HTML without JavaScript.
     if old.is_file():

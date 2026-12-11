@@ -69,6 +69,7 @@
   const easing = (value, start, end) => smooth(phase(value, start, end));
 
   let geometry;
+  let previousNameProgress = 0;
   let dotGroups = [];
   let grains = [];
   let foam = [];
@@ -314,6 +315,14 @@
     coast.dataset.landed = String(landed);
     coast.inert = !landed;
     const name = easing(y - flight, 0, h * .19);
+    // Extend only the incoming opacity. Reverse travel, direct landings and
+    // returns behind the wave still follow their original scroll positions.
+    if (name < previousNameProgress || waveState || !landed) {
+      delete coast.dataset.nameEntering;
+    } else if (name > previousNameProgress && name < 1) {
+      coast.dataset.nameEntering = "true";
+    }
+    previousNameProgress = name;
     css(coast, "--name-opacity", unit(name));
     css(coast, "--name-y", 24 * (1 - name) + "px");
     css(coast, "--profile-visible", landed ? "visible" : "hidden");
