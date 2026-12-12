@@ -6,7 +6,13 @@ HTML/CSS/JavaScriptとJSONで構成したポートフォリオサイトの実装
 
 - 作業フォルダで `py -m http.server 8000` を実行し、Edge または Chrome で `http://localhost:8000/` を開きます。停止は Ctrl+C。
 - 単体で開くプレビューが必要な場合は `py make-preview.py` を実行します。画像と保存済みコンテンツを埋め込んだHTMLが親フォルダに生成されます。
-- 外部ライブラリやビルドは不要です。テスト `tests/smoke.py` は任意で Playwright と Chromium が必要です。
+- 上記の方法で閲覧するときは、外部ライブラリやビルドは不要です。テスト `tests/smoke.py` は任意で Playwright と Chromium が必要です。
+
+## GitHub Pages 用のビルド
+
+- Node.js 24 で `npm ci` を実行します。Vite で開発する場合は `npm run dev` で起動し、`http://localhost:5173/` を開きます。
+- `npm run build` で `dist/` を生成します。`npm run preview` を起動して `http://localhost:4173/PortfolioSite/` を開くと、公開時と同じパスで確認できます。
+- `main` への push 後に GitHub Actions がビルドとデプロイを実行します。公開先は [GitHub Pages](https://simpleman-041.github.io/PortfolioSite/) です。
 
 ## レビューの順序
 
