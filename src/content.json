@@ -135,7 +135,7 @@
     {
       "name": "DoneTetris",
       "subtitle": "ゲーム型タスク管理アプリ",
-      "description": "記録としてシンプルであるかつ、必要十分な機能を備えたC#による読書記録アプリです。",
+      "description": "成し遂げたタスクを記録して、ミノを獲得。積み上げてスコアを獲得するゲーミフィケーションアプリ。",
       "image": "img/web/donetetris.webp",
       "alt": "DoneTetris のタスク管理画面",
       "links": [
