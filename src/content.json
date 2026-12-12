@@ -59,7 +59,7 @@
       {
         "position": "cycling",
         "src": "img/web/roadbike.webp",
-        "alt": "夕暮れの遊歩道に停めたロードバイク",
+        "alt": "朝日が照らす遊歩道に停めたロードバイク",
         "caption": "Cycling"
       },
       {
@@ -215,6 +215,28 @@
       "number": "05"
     }
   ],
+  "imageSizes": {
+    "img/web/busfactor-api.webp": [794, 887],
+    "img/web/cute_dog.webp": [480, 640],
+    "img/web/dai_selfie_trim.webp": [639, 850],
+    "img/web/donetetris.webp": [1152, 720],
+    "img/web/finale-combo.webp": [1000, 600],
+    "img/web/flight.webp": [480, 640],
+    "img/web/icon-brawlstars.webp": [144, 115],
+    "img/web/icon-discord.webp": [144, 104],
+    "img/web/icon-github.webp": [144, 140],
+    "img/web/icon-gmail.webp": [144, 108],
+    "img/web/icon-line.webp": [144, 144],
+    "img/web/image.webp": [620, 640],
+    "img/web/master.webp": [640, 295],
+    "img/web/roadbike.webp": [640, 480],
+    "img/web/shells.webp": [640, 640],
+    "img/web/shinagawa_system.webp": [1152, 785],
+    "img/web/stone.webp": [640, 640],
+    "img/web/training.webp": [480, 640],
+    "img/web/volunteer.webp": [552, 377],
+    "img/web/yondoku.webp": [1152, 625]
+  },
   "contact": {
     "message": "なんでも話しましょう！\n分野関わらず、情熱を注げるものがあれば\nぜひ気軽に声をかけて下さい。",
     "email": "learnectproject@gmail.com"

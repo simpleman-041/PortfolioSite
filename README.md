@@ -20,15 +20,15 @@ HTML/CSS/JavaScriptとJSONで構成したポートフォリオサイトの実装
 
 | 変えたいこと | 触るところ |
 |---|---|
-| 文章・外部リンク・連絡先 | 掲載するURLは `docs/URL.txt` を参照し、実際の表示データは `content.json` で更新する。更新後は `py build_content.py` でHTMLの保存版へ反映する。 |
-| 海岸のアイコン | `content.json` の `profile.links` にある `icon` が表示画像、`label` が読み上げ名。アイコンを省略するとサービス名を表示する。 |
-| 導入の時間 | `styles.css` の `--intro-*`。バーの伸長1.3秒、停止0.5秒、左右への拡大0.1秒、上下への拡大0.2秒、フェード0.5秒。 |
-| 場面移動の入力と時間 | `journey.js` の `TUNE`。ホイール48px相当または縦スワイプ36pxで開始し、冒頭から海岸へ2.7秒、海岸からAboutへ1.45秒かけて移動する。 |
-| 雲を抜けるまでのスクロール距離 | `styles.css` の `--flight-length`（PC 280svh、スマホ235svh）。 |
-| 海岸で留まる距離、カードの位置 | `styles.css` の `--landing-hold`、`--handoff-length` と `.project-picture`。 |
-| 粒子・雲・波の動き | `journey.js` 冒頭の `TUNE` と各演出の描画関数。文字粒子の区間は150svh、波は全体3.2秒。 |
-| 写真を貼り付ける間隔と枠の色 | 開始間隔は `journey.js` の `TUNE.photoIntervalMs`（0.34秒）。通常の写真は0.20秒で貼り付け、最後の写真の完了直後に本人の切り抜きを1.34秒で配置する。貝と石は初めから表示する。動作の長さと共通配色は `styles.css` の変数。 |
-| 砂浜の写真配置とVolunteerの差し替え | 配置は `styles.css` の `.collage-*`。Volunteer画像は `content.json` の `position: "volunteer"` の `src` を更新し、`py build_content.py` を実行する。 |
+| 文章・外部リンク・連絡先 | 掲載するURLは `docs/URL.txt` を参照し、実際の表示データは `src/content.json` で更新する。更新後は `py build_content.py` でHTMLの保存版へ反映する。 |
+| 海岸のアイコン | `src/content.json` の `profile.links` にある `icon` が表示画像、`label` が読み上げ名。アイコンを省略するとサービス名を表示する。 |
+| 導入の時間 | `src/styles.css` の `--intro-*`。バーの伸長1.3秒、停止0.5秒、左右への拡大0.1秒、上下への拡大0.2秒、フェード0.5秒。 |
+| 場面移動の入力と時間 | `src/journey.js` の `TUNE`。ホイール48px相当または縦スワイプ36pxで開始し、冒頭から海岸へ2.7秒、海岸からAboutへ1.45秒かけて移動する。 |
+| 雲を抜けるまでのスクロール距離 | `src/styles.css` の `--flight-length`（PC 280svh、スマホ235svh）。 |
+| 海岸で留まる距離、カードの位置 | `src/styles.css` の `--landing-hold`、`--handoff-length` と `.project-picture`。 |
+| 粒子・雲・波の動き | `src/journey.js` 冒頭の `TUNE` と各演出の描画関数。文字粒子の区間は150svh、波は全体3.2秒。 |
+| 写真を貼り付ける間隔と枠の色 | 開始間隔は `src/journey.js` の `TUNE.photoIntervalMs`（0.34秒）。通常の写真は0.20秒で貼り付け、最後の写真の完了直後に本人の切り抜きを1.34秒で配置する。貝と石は初めから表示する。動作の長さと共通配色は `src/styles.css` の変数。 |
+| 砂浜の写真配置とVolunteerの差し替え | 配置は `src/styles.css` の `.collage-*`。Volunteer画像は `src/content.json` の `position: "volunteer"` の `src` を更新し、`py build_content.py` を実行する。 |
 | 波の見た目 | `img/web/wave.webp` の水面部分を使用し、波頭と泡はCanvasで描画する。 |
 
 冒頭のMontserratは同梱のフォントを先読みし、それ以外の指定フォントはGoogle Fontsから読み込み、読み込めない場合はブラウザの汎用フォントを使います。スマホは砂や文字の粒子数、雲の移動量、波面の描画解像度を抑えています。
@@ -37,7 +37,7 @@ HTML/CSS/JavaScriptとJSONで構成したポートフォリオサイトの実装
 リポジトリ内の画面設計 `img/Portfolio.png` を参照し、冒頭の文字の組み方、海岸の見出し位置、About の写真、PROJECT の番号・ラベル・タグ、Let’s Talk! の構成と掲載文言を揃えました。PNGだけではフォント名を特定できないため、前版のフォント指定を変更していません。作品のリンクの見た目は原案どおりですが、URLが未設定のボタンは操作できません。波は覆う動き約1.45秒＋復帰フェード約0.55秒です。
 
 ## 第3版：表示と操作の保守
-- 掲載データを読み込めない場合やJavaScriptを無効にした場合にも、保存済みの自己紹介・写真・作品・連絡先を表示します。保存内容の基準は引き続き `content.json` です。納品ファイルを更新するときは `py build_content.py` でHTMLに反映します。
+- 掲載データを読み込めない場合やJavaScriptを無効にした場合にも、保存済みの自己紹介・写真・作品・連絡先を表示します。保存内容の基準は引き続き `src/content.json` です。納品ファイルを更新するときは `py build_content.py` でHTMLに反映します。
 - 波の最中は背景のUIを操作対象から外し、終了時はキーボード利用者の操作位置を海岸に戻します。
 - 作品リンクが未設定の場合は操作できないリンクとして扱います。リンク先は推測で追加していません。
 

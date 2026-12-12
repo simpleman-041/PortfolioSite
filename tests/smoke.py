@@ -1,3 +1,5 @@
+# PlaywrightでPCとタッチ端末の表示・入力・場面遷移をブラウザーで確認する。
+# ローカルのHTTPサーバーからサイト本体を配信し、途中の画面をスクリーンショットとして保存する。
 """Run with Playwright installed. CHROMIUM points to an optional Chrome executable."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -15,7 +17,9 @@ out = Path(os.getenv("SCREENSHOT_DIR", Path(gettempdir()) / "portfolio-smoke"))
 out.mkdir(parents=True, exist_ok=True)
 
 
+# テスト用のHTTPサーバー。画像などの取得ログを抑え、検証結果を読みやすくする。
 class Quiet(SimpleHTTPRequestHandler):
+    # サーバーから渡されるログ引数を受け取り、表示せずに終わる。戻り値は None。
     def log_message(self, *_):
         pass
 
@@ -25,15 +29,18 @@ Thread(target=server.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{server.server_port}/"
 
 
+# ブラウザー操作の補助。page 内で JavaScript の expression を座標として評価し、即時に移動して描画を待つ。戻り値は None。
 def scroll(page, expression):
     page.evaluate(f'window.scrollTo({{top:({expression}),behavior:"instant"}})')
     page.wait_for_timeout(110)
 
 
+# Playwrightの locator が指す要素から、ブラウザーが実際に使う不透明度を数値で返す。
 def opacity(locator):
     return float(locator.evaluate("element => getComputedStyle(element).opacity"))
 
 
+# page に delta の縦方向の操作を送る。mobile に応じてホイールかChrome DevTools Protocol経由の指の移動を使う。戻り値は None。
 def gesture(page, mobile, delta):
     if not mobile:
         page.mouse.wheel(0, delta)
@@ -47,6 +54,7 @@ def gesture(page, mobile, delta):
     session.detach()
 
 
+# page 内で selector が指すCanvasのアルファ値の合計を返す。粒や霞が描かれているかを同じ指標で比較する。
 def canvas_alpha(page, selector=".sky-particles"):
     return page.locator(selector).evaluate("""canvas => {
       const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
@@ -60,6 +68,7 @@ height = 'document.querySelector(".flight-pin").offsetHeight'
 end = f'document.querySelector(".journey").offsetHeight - {height}'
 bottom = 'document.documentElement.scrollHeight - document.documentElement.clientHeight'
 
+# 確認の流れ。導入から海岸、About、作品一覧、終幕へ進み、途中で逆方向の操作も試す。
 with sync_playwright() as playwright:
     options = {"executable_path": os.environ["CHROMIUM"]} if "CHROMIUM" in os.environ else {}
     browser = playwright.chromium.launch(**options)
@@ -105,6 +114,7 @@ with sync_playwright() as playwright:
         prefix = "mobile" if mobile else "desktop"
         page.screenshot(path=str(out / f"{prefix}-opening.png"))
 
+        # 同じ位置に戻ってCanvasの状態を比較し、文字の粒子化が逆方向にも進むことを確認する。
         scroll(page, f"{height} * .375")
         assert opacity(page.locator(".sky-copy")) > .9
         scroll(page, f"{height} * .75")
@@ -126,7 +136,7 @@ with sync_playwright() as playwright:
         page.wait_for_function('document.querySelector(".coast").dataset.landed === "true"')
         page.wait_for_function('getComputedStyle(document.getElementById("profile-title")).opacity === "1"')
         assert page.locator("#profile-links a").count() == 5
-        data = json.loads((root / "content.json").read_text(encoding="utf-8"))
+        data = json.loads((root / "src/content.json").read_text(encoding="utf-8"))
         for item in data["profile"]["links"]:
             link = page.locator("#profile-links").get_by_role("link", name=item["label"], exact=True)
             destination = item.get("url", page.locator(".email-pill").get_attribute("href"))
@@ -145,6 +155,7 @@ with sync_playwright() as playwright:
         gesture(page, mobile, -100)
         page.wait_for_function("scrollY === 0")
 
+        # 砂煙の濃さとAboutの切り替えを調べ、写真の遅延と配置完了後の状態を確認する。
         scroll(page, f"{end} - {height} * .45")
         thin_sand = canvas_alpha(page, ".sandstorm")
         scroll(page, f"{end} - {height} * .25")
@@ -183,6 +194,7 @@ with sync_playwright() as playwright:
         assert page.locator(".collage").get_attribute("data-photo-placement") == "done"
         assert opacity(photos.last) == 1
         assert page.locator(".project-links").evaluate_all("rows => rows.map(row => row.querySelectorAll('a').length)") == [2, 1, 2, 1, 1]
+        # 作品カードは背面の位置・画像の比率・リンクの表示を調べる。
         scroll(page, 'document.getElementById("projects").getBoundingClientRect().top + scrollY')
         pictures = page.locator(".project-picture")
         assert pictures.first.evaluate("""el => {
@@ -237,6 +249,7 @@ with sync_playwright() as playwright:
         }""")
         page.screenshot(path=str(out / f"{prefix}-contact.png"))
 
+        # 波のクラスが付いた時刻から再生時間を測り、終了後に海岸へ戻って操作できることを確認する。
         page.evaluate("""() => {
           let start;
           const root = document.documentElement;

@@ -1,9 +1,10 @@
+/* index.html の配色、レイアウト、CSSアニメーションを定義する。motion.js と journey.js が付けるクラスや変数で演出を切り替える。 */
 @font-face {
   font-family: "Montserrat";
   font-style: normal;
   font-weight: 300 700;
   font-display: block;
-  src: url("fonts/montserrat-latin.woff2") format("woff2");
+  src: url("../fonts/montserrat-latin.woff2") format("woff2");
 }
 
 /* 配色・フォント・演出の設定 */
@@ -15,9 +16,6 @@
   --sand-backing: #e7cda9;
   --sand-border: #8c614b55;
   --sand-caption: #462f24;
-  --project-link-bg: rgb(195 217 230 / 94%);
-  --project-link-active: rgb(167 200 219 / 97%);
-  --project-link-ink: #203b4e;
   --frame-radius: .42rem;
 
   --hero-font: "Montserrat", sans-serif;
@@ -27,11 +25,15 @@
   --ui-font: "Segoe UI", "Yu Gothic", Meiryo, sans-serif;
   --gutter: clamp(1rem, 5.5vw, 5rem);
 
+  /* svh はブラウザーのバーが表示された状態を基準にした画面高の単位。距離を増やすとその場面が占めるスクロール範囲が長くなる。 */
+  /* 上から順に、空から海岸まで、海岸に留まる部分、砂煙からAboutへの切り替えに使う距離。 */
   --flight-length: 280svh;
   --landing-hold: 77svh;
   --handoff-length: 50svh;
+  /* 最下部からこの距離以内で下へ進むと波が始まる。大きくすると下端から離れた位置でも始まる。 */
   --wave-lead: 200px;
 
+  /* 光の各工程にかかる時間。値を増やすとその工程が長くなり、calc() で求める後続工程の開始も遅くなる。 */
   --intro-fill: 1.3s;
   --intro-hold: .5s;
   --intro-horizontal: .1s;
@@ -41,6 +43,7 @@
   --intro-bloom-start: calc(var(--intro-spread-start) + var(--intro-horizontal));
   --intro-fade-start: calc(var(--intro-bloom-start) + var(--intro-vertical));
 
+  /* 写真が定位置に収まるまでの時間と初期姿勢。時間を増やすとゆっくり着地し、倍率・座標・角度は貼り付け前の見え方を変える。 */
   --photo-place-duration: 200ms;
   --photo-entry-scale: 1.20;
   --photo-entry-x: 1.35rem;
@@ -67,6 +70,7 @@ h1, h2, h3, p, figure, dl, dd {
 img {
   display: block;
   width: 100%;
+  height: auto;
 }
 
 a {
@@ -76,6 +80,32 @@ a {
 a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 5px;
+}
+
+/* スキップリンクはフォーカス時だけ画面に出す。通常時もTabキーで選べるよう、display: none は使わない。 */
+.skip-link {
+  position: fixed;
+  z-index: 10;
+  inset-block-start: max(1rem, env(safe-area-inset-top));
+  inset-inline-start: max(1rem, env(safe-area-inset-left));
+  padding: .7rem 1rem;
+  color: white;
+  background: #163e55;
+  border-radius: var(--frame-radius);
+}
+
+.skip-link:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link:focus-visible {
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #163e55;
 }
 
 [hidden] {
@@ -100,15 +130,20 @@ a:focus-visible {
   scroll-behavior: auto;
 }
 
-/* Keep the hero's width stable while the light covers the scrollbar gutter. */
+
 @media (hover: hover) and (pointer: fine) {
-  :root.intro-active {
+  :root:is(.intro-active, .wave-running) {
     scrollbar-gutter: auto;
   }
 
-  .intro-active body {
+  :root.intro-active body {
     overflow: hidden;
     scrollbar-gutter: stable;
+  }
+
+  /* 波の幅はスクロールバーを含む。本文の幅は余白で維持し、海岸の sticky が参照するスクロール領域を変えない。 */
+  :root.wave-running body {
+    margin-inline-end: var(--wave-gutter, 0px);
   }
 }
 
@@ -126,6 +161,7 @@ a:focus-visible {
   touch-action: none;
 }
 
+/* motion.js は最後の intro-fade の終了を使って本文を操作可能に戻す。 */
 .intro-playing .intro {
   animation: intro-fade var(--intro-fade) var(--intro-fade-start) ease-in-out both;
 }
@@ -165,6 +201,7 @@ a:focus-visible {
   animation: intro-bloom var(--intro-vertical) var(--intro-bloom-start) ease-in both;
 }
 
+/* 導入はバーの伸長、発光、横への拡大、光の広がり、背景へのフェードの順に進む。 */
 @keyframes intro-fill {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
@@ -217,6 +254,7 @@ a:focus-visible {
   align-items: start;
   min-height: 100svh;
   color: white;
+  overflow: clip;
   background-position: center;
   background-size: cover;
 }
@@ -226,7 +264,7 @@ a:focus-visible {
   color: #f4fbff;
   font-family: var(--hero-font);
   background-color: #2878ad;
-  background-image: url("img/web/inthesky.webp");
+  background-image: url("../img/web/inthesky.webp");
 }
 
 .hero-font-pending :is(.sky-copy, .scroll-note) {
@@ -238,6 +276,7 @@ a:focus-visible {
   width: min(49%, 65rem);
   margin: 21.5svh auto 0;
   z-index: 1;
+  container-type: inline-size;
 }
 
 .hero-labels {
@@ -258,13 +297,30 @@ a:focus-visible {
 .sky h1 span {
   display: block;
   width: max-content;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .hero-year {
   position: absolute;
   right: 0;
   top: .22em;
+}
+
+/* 画面幅だけでなく文字サイズに対する見出し領域の広さも調べ、狭い場合に年号が見出しに重なるのを避ける。 */
+@container (max-width: 12em) {
+  .hero-labels {
+    line-height: 1.15;
+  }
+
+  .sky h1, .hero-year {
+    line-height: 1.1;
+  }
+
+  .hero-year {
+    top: auto;
+    bottom: 100%;
+  }
 }
 
 .scroll-note, .ending-note {
@@ -301,7 +357,7 @@ a:focus-visible {
 /* 海岸のプロフィール */
 .coast {
   background-color: #5198cd;
-  background-image: url("img/web/sea_trip.webp");
+  background-image: url("../img/web/sea_trip.webp");
 }
 
 .coast-copy {
@@ -377,7 +433,7 @@ a:focus-visible {
 
 /* 砂浜と共通の見出し */
 .sand {
-  background: var(--paper) url("img/web/sand_background.webp") center / 100% 100%;
+  background: var(--paper) url("../img/web/sand_background.webp") center / 100% 100%;
   overflow: clip;
 }
 
@@ -441,6 +497,7 @@ a:focus-visible {
   object-fit: cover;
 }
 
+/* 写真ごとの位置・傾き・縦横比。値を動かすと重なり方が変わるため、隣の写真や狭い画面での配置も確認する。 */
 .collage-training {
   inset: 7% auto auto 5%;
   width: 32%;
@@ -525,6 +582,7 @@ a:focus-visible {
   z-index: 4;
 }
 
+/* journey.js が表示状態と写真別の遅延を指定する。ここではその値を使い、キーフレームで写真を定位置に収める。 */
 @media (prefers-reduced-motion: no-preference) {
   .journey-enabled .collage[data-photo-placement="pending"] > figure:not(.collage-shell, .collage-stone) {
     opacity: 0;
@@ -689,7 +747,7 @@ a:focus-visible {
 }
 
 .project-category {
-  font-size: .75em;
+  font-size: .82em;
 }
 
 .project-title {
@@ -704,7 +762,7 @@ a:focus-visible {
   margin-block-start: .85rem;
   color: #574638;
   font-size: .95rem;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .project-tags {
@@ -731,10 +789,11 @@ a:focus-visible {
   margin-block-start: 1.2rem;
 }
 
+/* タイトルと同じ継承色を使い、背景と枠線だけに透明度を付ける。変化時間は共通の .external-link で指定する。 */
 .project-links .external-link {
-  color: var(--project-link-ink);
-  background-color: var(--project-link-bg);
-  border: 1px solid #6b879a;
+  color: inherit;
+  background-color: color-mix(in srgb, currentColor 20%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -744,9 +803,10 @@ a:focus-visible {
 }
 
 .project-links .external-link:is(:hover, :focus-visible, :active) {
-  background-color: var(--project-link-active);
+  background-color: color-mix(in srgb, currentColor 30%, transparent);
 }
 
+/* ::before が画像の背面カード。--card-x の符号で左右、--card-y の値で下方向へのずれを調整する。 */
 .project-picture {
   --card-x: 36px;
   --card-y: 10px;
@@ -896,8 +956,7 @@ a:focus-visible {
   }
 }
 
-/* The coast holds its position through the 50svh dust interval.
-   About starts at the same scroll offset as the end of the sticky region. */
+/* 演出が有効な場合の場面配置。journey.js が計測したスクロール位置を、CSS変数と data 属性で表示に反映する。 */
 .journey-enabled .journey {
   height: calc(100svh + var(--flight-length) + var(--landing-hold) + var(--handoff-length));
   z-index: 1;
@@ -945,7 +1004,7 @@ a:focus-visible {
   content: "";
   position: absolute;
   inset: 0;
-  background: #5198cd url("img/web/background-sky.webp") center / cover;
+  background: #5198cd url("../img/web/background-sky.webp") center / cover;
   opacity: var(--clear-sky, 0);
 }
 
@@ -983,6 +1042,7 @@ a:focus-visible {
   mask-composite: intersect;
 }
 
+/* 雲の各層の幅・比率と素材を設定し、移動量と透明度は journey.js から受け取る。 */
 .cloud-far {
   --w: 62%;
   --aspect: 1240 / 413;
@@ -1001,43 +1061,43 @@ a:focus-visible {
 .cloud-far.cloud-a {
   --x: 42%;
   --y: 41%;
-  --asset: url("img/web/cloud_background_01.webp");
+  --asset: url("../img/web/cloud_background_01.webp");
 }
 
 .cloud-far.cloud-b {
   --x: -7%;
   --y: 56%;
-  --asset: url("img/web/cloud_background_02.webp");
+  --asset: url("../img/web/cloud_background_02.webp");
 }
 
 .cloud-mid.cloud-a {
   --x: -13%;
   --y: 76%;
-  --asset: url("img/web/cloud_midground_01.webp");
+  --asset: url("../img/web/cloud_midground_01.webp");
 }
 
 .cloud-mid.cloud-b {
   --x: 44%;
   --y: 87%;
-  --asset: url("img/web/cloud_midground_02.webp");
+  --asset: url("../img/web/cloud_midground_02.webp");
 }
 
 .cloud-near.cloud-a {
   --x: -22%;
   --y: 94%;
-  --asset: url("img/web/cloud_foreground_01.webp");
+  --asset: url("../img/web/cloud_foreground_01.webp");
 }
 
 .cloud-near.cloud-b {
   --x: 35%;
   --y: 104%;
-  --asset: url("img/web/cloud_foreground_02.webp");
+  --asset: url("../img/web/cloud_foreground_02.webp");
 }
 
 .cloud-inside {
   position: absolute;
   inset: 0;
-  background: url("img/web/cloud_interior.webp") center / cover;
+  background: url("../img/web/cloud_interior.webp") center / cover;
   opacity: var(--cloud-interior, 0);
   mask-image: radial-gradient(ellipse at center, #000 19%, #0009 57%, #0003 92%);
 }
@@ -1057,8 +1117,9 @@ a:focus-visible {
   transform: translateY(var(--name-y, 24px));
 }
 
+/* 海岸へ進む方向で名前をフェードインする時間。長くするとスクロールで決まる目標の不透明度にゆっくり追従する。 */
 .journey-enabled .coast[data-name-entering="true"] #profile-title {
-  transition: opacity 1100ms linear;
+  transition: opacity 1000ms linear;
 }
 
 .journey-enabled .coast-copy > :not(#profile-title) {
@@ -1099,6 +1160,7 @@ a:focus-visible {
 
 .journey-enabled .wave-cover {
   z-index: 9;
+  width: var(--wave-width, 100%);
   opacity: var(--wave-opacity, 1);
 }
 
@@ -1113,14 +1175,14 @@ a:focus-visible {
   pointer-events: auto;
 }
 
+/* journey.js が使う浮き上がりの倍率。--wave-lift-scale は文章の上昇量、--wave-weight は要素ごとの持ち上がり方や揺れの大きさに効く。 */
 .wave-running #contact > :not(.return-profile, .contact-decor) {
   --wave-lift-scale: 1.15;
 }
 
 .wave-running #contact > :not(.return-profile, .contact-decor),
 .wave-running .contact-decor img {
-  transform: var(--wave-motion, none);
-  opacity: var(--wave-text-opacity, 1);
+  will-change: transform, opacity;
 }
 
 #contact-title {
@@ -1198,7 +1260,7 @@ a:focus-visible {
     margin-inline-start: -3.5%;
   }
   .collage figcaption {
-    font-size: clamp(.64rem, 2.65vw, 1.15rem);
+    font-size: clamp(.72rem, 2.85vw, 1.15rem);
   }
   .about-copy {
     grid-template-columns: minmax(0, 1fr);
@@ -1231,8 +1293,23 @@ a:focus-visible {
   .contact-decor img + img {
     translate: 0 .15rem;
   }
+
+  .journey-enabled .contact {
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    padding-block-end: calc(var(--wave-lead) + clamp(2rem, 7svh, 4rem));
+  }
+  .journey-enabled .ending-note {
+    align-self: end;
+  }
 }
 
+@media (max-width: 360px) {
+  .contact .section-title {
+    font-size: clamp(2.6rem, 12.6vw, 3.3rem);
+  }
+}
+
+/* OSなどで動きを減らす設定にした利用者向けに、リンクの色の切り替えを即時にする。 */
 @media (prefers-reduced-motion: reduce) {
   .external-link {
     transition: none;

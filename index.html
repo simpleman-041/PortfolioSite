@@ -1,13 +1,17 @@
 <!doctype html>
+<!-- ポートフォリオのHTML原本。空、海岸、砂浜の順に並び、CSSとJavaScriptがそれぞれの場面を装飾・制御する。 -->
+<!-- snapshotマーカー内は build_content.py が src/content.json から更新する保存版。通信に失敗した場合やJavaScriptが無効な場合にも掲載内容を表示できる。 -->
 <html lang="ja">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Dai Saito のプロフィールと開発プロジェクトを紹介するポートフォリオ。">
     <title>Dai Saito | Portfolio</title>
+    <!-- 最初の画面に必要なフォントと空の写真は、CSSで使われる前から読み込み始める。 -->
     <link rel="preload" as="font" type="font/woff2" href="fonts/montserrat-latin.woff2" crossorigin fetchpriority="high">
     <link rel="preload" as="image" href="img/web/inthesky.webp" fetchpriority="high">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="src/styles.css">
+    <!-- Google Fontsには先に接続する。外部CSSを最初の描画の待ち時間に含めないよう、取得後に media を all に切り替える。 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -16,19 +20,29 @@
       onload="this.media='all'"
       href="https://fonts.googleapis.com/css2?family=Monomakh&amp;family=Pacifico&amp;family=Zen+Old+Mincho:wght@400;700&amp;display=swap"
     >
-    <script src="motion.js"></script>
-    <script src="portfolio.js" type="module"></script>
-    <script src="journey.js" defer></script>
+    <!-- motion.js は描画前に導入の有無を決める。portfolio.js と journey.js はHTMLの解析後に、それぞれ掲載データと場面演出を扱う。 -->
+    <script src="src/motion.js"></script>
+    <script src="src/portfolio.js" type="module"></script>
+    <script src="src/journey.js" defer></script>
   </head>
   <body>
+    <!-- 導入の光は装飾。motion.js がクラスを付けたときだけ表示する。 -->
     <div class="intro" aria-hidden="true">
       <div class="intro-bar"></div>
     </div>
     <main id="top">
+      <!-- ページ内移動を先に提示し、キーボードでフォーカスすると表示する。 -->
+      <nav class="keyboard-nav" aria-label="ページ内の移動">
+        <a class="skip-link" href="#about">本文へ移動</a>
+        <a class="skip-link" href="#profile">プロフィールへ進む</a>
+      </nav>
+      <!-- 空から海岸までのスクロール区間。.flight-pin を画面に固定し、内部の場面を重ねて切り替える。 -->
       <div class="journey" id="journey">
+        <!-- プロフィールへの移動先を、装飾で位置が変わる見出しとは別に用意する。 -->
         <div id="profile" class="profile-anchor" tabindex="-1"></div>
         <div class="flight-pin">
           <section class="scene sky" aria-labelledby="sky-title">
+            <!-- journey.js は .hero-dissolve の文字を読み取り、Canvas上に文字と同じ形の粒子を描く。 -->
             <canvas class="sky-particles" aria-hidden="true"></canvas>
             <div class="sky-copy">
               <div class="hero-labels" lang="en">
@@ -41,6 +55,7 @@
             <a class="scroll-note" href="#profile" lang="en"><span class="scroll-caption hero-dissolve">SCROLL TO EXPLORE</span> <span class="hero-dissolve" aria-hidden="true">↓</span></a>
           </section>
 
+          <!-- 雲は奥・中間・手前に分け、同じスクロール量でも層ごとに異なる距離を移動させる。 -->
           <div class="cloud-flight" aria-hidden="true">
             <div class="cloud cloud-far cloud-a"></div>
             <div class="cloud cloud-far cloud-b"></div>
@@ -50,17 +65,18 @@
             <div class="cloud cloud-near cloud-b"></div>
             <div class="cloud-inside"></div>
           </div>
+          <!-- 海岸のプロフィール。着地に合わせて操作できるよう journey.js が切り替える。 -->
           <section class="scene coast" aria-labelledby="profile-title">
             <div class="coast-copy">
-              <h2 id="profile-title" lang="en"><!-- snapshot:profile-title -->Dai Saito<!-- /snapshot:profile-title --></h2>
+              <h2 id="profile-title" lang="en" tabindex="-1"><!-- snapshot:profile-title -->Dai Saito<!-- /snapshot:profile-title --></h2>
               <p id="profile-role"><!-- snapshot:profile-role -->Web Developer<!-- /snapshot:profile-role --></p>
               <nav id="profile-links" class="profile-links" aria-label="外部リンク">
                 <!-- snapshot:profile-links -->
-                <a class="external-link service-icon" href="http://discord.com/users/547346301885480970" title="Discord"><img src="img/web/icon-discord.webp" alt="Discord" loading="lazy" decoding="async"></a>
-                <a class="external-link service-icon" href="https://line.me/ti/p/RnqMBVtISf" title="LINE"><img src="img/web/icon-line.webp" alt="LINE" loading="lazy" decoding="async"></a>
-                <a class="external-link service-icon" href="https://github.com/simpleman-041" title="GitHub"><img src="img/web/icon-github.webp" alt="GitHub" loading="lazy" decoding="async"></a>
-                <a class="external-link service-icon" href="https://mail.google.com/mail/u/0/?tf=cm&amp;to=learnectproject%40gmail.com" title="Gmail"><img src="img/web/icon-gmail.webp" alt="Gmail" loading="lazy" decoding="async"></a>
-                <a class="external-link service-icon" href="https://supercell.com/brawlstars/ja/" title="Brawl Stars"><img src="img/web/icon-brawlstars.webp" alt="Brawl Stars" loading="lazy" decoding="async"></a>
+                <a class="external-link service-icon" href="http://discord.com/users/547346301885480970" title="Discord"><img src="img/web/icon-discord.webp" alt="Discord" width="144" height="104" loading="lazy" decoding="async"></a>
+                <a class="external-link service-icon" href="https://line.me/ti/p/RnqMBVtISf" title="LINE"><img src="img/web/icon-line.webp" alt="LINE" width="144" height="144" loading="lazy" decoding="async"></a>
+                <a class="external-link service-icon" href="https://github.com/simpleman-041" title="GitHub"><img src="img/web/icon-github.webp" alt="GitHub" width="144" height="140" loading="lazy" decoding="async"></a>
+                <a class="external-link service-icon" href="https://mail.google.com/mail/u/0/?tf=cm&amp;to=learnectproject%40gmail.com" title="Gmail"><img src="img/web/icon-gmail.webp" alt="Gmail" width="144" height="108" loading="lazy" decoding="async"></a>
+                <a class="external-link service-icon" href="https://supercell.com/brawlstars/ja/" title="Brawl Stars"><img src="img/web/icon-brawlstars.webp" alt="Brawl Stars" width="144" height="115" loading="lazy" decoding="async"></a>
                 <!-- /snapshot:profile-links -->
               </nav>
             </div>
@@ -70,44 +86,46 @@
 
       <p id="load-error" class="load-error" role="status" hidden></p>
 
+      <!-- 砂浜は通常のスクロールで読む区間。About・PROJECT・Let's Talk! を同じ背景に載せる。 -->
       <div class="sand">
-        <section id="about" class="about content-width" aria-labelledby="about-title">
-          <h2 id="about-title" class="section-title" lang="en">About</h2>
+        <section id="about" class="about content-width" aria-labelledby="about-title" tabindex="-1">
+          <h2 id="about-title" class="section-title" lang="en" tabindex="-1">About</h2>
+          <!-- 写真の位置は個別のクラスが、貼り付け演出の状態は data-photo-placement がCSSに伝える。 -->
           <div id="about-photos" class="collage" data-photo-placement="pending">
             <!-- snapshot:about-photos -->
             <figure class="collage-training">
-              <img src="img/web/training.webp" alt="トレーニングの様子" loading="lazy" decoding="async">
+              <img src="img/web/training.webp" alt="トレーニングの様子" width="480" height="640" loading="lazy" decoding="async">
               <figcaption lang="en">Training</figcaption>
             </figure>
             <figure class="collage-cycling">
-              <img src="img/web/roadbike.webp" alt="朝日が照らす遊歩道に停めたロードバイク" loading="lazy" decoding="async">
+              <img src="img/web/roadbike.webp" alt="朝日が照らす遊歩道に停めたロードバイク" width="640" height="480" loading="lazy" decoding="async">
               <figcaption lang="en">Cycling</figcaption>
             </figure>
             <figure class="collage-volunteer">
-              <img src="img/web/volunteer.webp" alt="ボランティア活動の様子" loading="lazy" decoding="async">
+              <img src="img/web/volunteer.webp" alt="ボランティア活動の様子" width="552" height="377" loading="lazy" decoding="async">
               <figcaption lang="en">Volunteer</figcaption>
             </figure>
             <figure class="collage-cooking">
-              <img src="img/web/image.webp" alt="鍋で調理している料理" loading="lazy" decoding="async">
+              <img src="img/web/image.webp" alt="鍋で調理している料理" width="620" height="640" loading="lazy" decoding="async">
               <figcaption lang="en">Cooking</figcaption>
             </figure>
             <figure class="collage-game">
-              <img src="img/web/master.webp" alt="" loading="lazy" decoding="async">
+              <img src="img/web/master.webp" alt="" width="640" height="295" loading="lazy" decoding="async">
             </figure>
             <figure class="collage-flight">
-              <img src="img/web/flight.webp" alt="" loading="lazy" decoding="async">
+              <img src="img/web/flight.webp" alt="" width="480" height="640" loading="lazy" decoding="async">
             </figure>
             <figure class="collage-dog">
-              <img src="img/web/cute_dog.webp" alt="靴のそばにいる犬" loading="lazy" decoding="async">
+              <img src="img/web/cute_dog.webp" alt="靴のそばにいる犬" width="480" height="640" loading="lazy" decoding="async">
             </figure>
             <figure class="collage-portrait">
-              <img src="img/web/dai_selfie_trim.webp" alt="斉藤 大のポートレート" loading="lazy" decoding="async">
+              <img src="img/web/dai_selfie_trim.webp" alt="斎藤 大のポートレート" width="639" height="850" loading="lazy" decoding="async">
             </figure>
             <figure class="collage-shell">
-              <img src="img/web/shells.webp" alt="" loading="lazy" decoding="async">
+              <img src="img/web/shells.webp" alt="" width="640" height="640" loading="lazy" decoding="async">
             </figure>
             <figure class="collage-stone">
-              <img src="img/web/stone.webp" alt="" loading="lazy" decoding="async">
+              <img src="img/web/stone.webp" alt="" width="640" height="640" loading="lazy" decoding="async">
             </figure>
             <!-- /snapshot:about-photos -->
           </div>
@@ -144,6 +162,7 @@
 
         <section id="projects" class="projects" aria-labelledby="projects-title">
           <h2 id="projects-title" class="section-title content-width" lang="en">PROJECT</h2>
+          <!-- 作品の順番は content.json で管理する。CSSが偶数番目の画像と説明の位置を入れ替える。 -->
           <div id="project-list">
             <!-- snapshot:project-list -->
             <article class="project">
@@ -161,12 +180,12 @@
                     <li>JavaScript</li>
                   </ul>
                   <div class="project-links">
-                    <a class="external-link" href="https://yondoku.onrender.com/">デモを開く</a>
-                    <a class="external-link" href="https://github.com/simpleman-041/BookPicker">GitHubで見る</a>
+                    <a class="external-link" href="https://yondoku.onrender.com/" aria-label="Yondoku の デモを開く">デモを開く</a>
+                    <a class="external-link" href="https://github.com/simpleman-041/BookPicker" aria-label="Yondoku の GitHubで見る">GitHubで見る</a>
                   </div>
                 </div>
                 <div class="project-picture">
-                  <img src="img/web/yondoku.webp" alt="Yondoku の書籍一覧画面" loading="lazy" decoding="async">
+                  <img src="img/web/yondoku.webp" alt="Yondoku の書籍一覧画面" width="1152" height="625" loading="lazy" decoding="async">
                 </div>
               </div>
             </article>
@@ -185,11 +204,11 @@
                     <li>WPF</li>
                   </ul>
                   <div class="project-links">
-                    <a class="external-link" href="https://github.com/simpleman-041/project-donetetris">GitHubで見る</a>
+                    <a class="external-link" href="https://github.com/simpleman-041/project-donetetris" aria-label="DoneTetris の GitHubで見る">GitHubで見る</a>
                   </div>
                 </div>
                 <div class="project-picture">
-                  <img src="img/web/donetetris.webp" alt="DoneTetris のタスク管理画面" loading="lazy" decoding="async">
+                  <img src="img/web/donetetris.webp" alt="DoneTetris のタスク管理画面" width="1152" height="720" loading="lazy" decoding="async">
                 </div>
               </div>
             </article>
@@ -208,12 +227,12 @@
                     <li>FastAPI</li>
                   </ul>
                   <div class="project-links">
-                    <a class="external-link" href="https://busfactor-api.onrender.com/docs">デモを開く</a>
-                    <a class="external-link" href="https://github.com/simpleman-041/project-busfactor-api">GitHubで見る</a>
+                    <a class="external-link" href="https://busfactor-api.onrender.com/docs" aria-label="BusFactorAPI の デモを開く">デモを開く</a>
+                    <a class="external-link" href="https://github.com/simpleman-041/project-busfactor-api" aria-label="BusFactorAPI の GitHubで見る">GitHubで見る</a>
                   </div>
                 </div>
                 <div class="project-picture portrait">
-                  <img src="img/web/busfactor-api.webp" alt="BusFactorAPI の操作画面" loading="lazy" decoding="async">
+                  <img src="img/web/busfactor-api.webp" alt="BusFactorAPI の操作画面" width="794" height="887" loading="lazy" decoding="async">
                 </div>
               </div>
             </article>
@@ -232,11 +251,11 @@
                     <li>FastAPI</li>
                   </ul>
                   <div class="project-links">
-                    <a class="external-link" href="https://github.com/simpleman-041/team-rhythm-game">GitHubで見る</a>
+                    <a class="external-link" href="https://github.com/simpleman-041/team-rhythm-game" aria-label="ZANRITSU の GitHubで見る">GitHubで見る</a>
                   </div>
                 </div>
                 <div class="project-picture">
-                  <img src="img/web/finale-combo.webp" alt="ZANRITSU のプレイ画面" loading="lazy" decoding="async">
+                  <img src="img/web/finale-combo.webp" alt="ZANRITSU のプレイ画面" width="1000" height="600" loading="lazy" decoding="async">
                 </div>
               </div>
             </article>
@@ -256,11 +275,11 @@
                     <li>要件定義</li>
                   </ul>
                   <div class="project-links">
-                    <a class="external-link" href="https://github.com/simpleman-041/shinagawa-stockpile-management">GitHubで見る</a>
+                    <a class="external-link" href="https://github.com/simpleman-041/shinagawa-stockpile-management" aria-label="品川区防災課を対象とした災害備蓄管理支援システム の GitHubで見る">GitHubで見る</a>
                   </div>
                 </div>
                 <div class="project-picture">
-                  <img src="img/web/shinagawa_system.webp" alt="地図に災害情報を表示したシステム画面" loading="lazy" decoding="async">
+                  <img src="img/web/shinagawa_system.webp" alt="地図に災害情報を表示したシステム画面" width="1152" height="785" loading="lazy" decoding="async">
                 </div>
               </div>
             </article>
@@ -268,6 +287,7 @@
           </div>
         </section>
 
+        <!-- 連絡先と終幕の入口。journey.js は見出し、本文、メール欄、スクロール案内と装飾写真を波で動かす。 -->
         <section id="contact" class="contact content-width" aria-labelledby="contact-title">
           <div class="contact-decor" aria-hidden="true">
             <img src="img/web/cute_dog02.webp" alt="" width="600" height="450" loading="lazy" decoding="async">
@@ -285,10 +305,12 @@
         </section>
       </div>
     </main>
+    <!-- 演出用のCanvasは main の外に置く。本文を操作できない状態にしている間も、画面全体に波を描ける。 -->
     <canvas class="sandstorm" aria-hidden="true"></canvas>
     <div class="wave-cover" aria-hidden="true">
       <canvas class="wave-water"></canvas>
-      <img class="wave-texture" src="img/web/wave.webp" alt="" decoding="async" hidden>
+      <!-- data-src にパスだけを持たせ、終幕に近づいた段階で journey.js が画像を取得する。 -->
+      <img class="wave-texture" data-src="img/web/wave.webp" alt="" width="1500" height="1000" decoding="async" hidden>
     </div>
   </body>
 </html>

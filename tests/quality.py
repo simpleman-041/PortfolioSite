@@ -1,3 +1,5 @@
+# 保存版・JSON更新・アニメーションの操作性を確認するブラウザーテスト。
+# HTTPで配信される index.html と、make-preview.py が生成する単体HTMLを使い分ける。
 """Browser checks for the static fallback, updates, and motion accessibility."""
 
 import json
@@ -19,12 +21,15 @@ html = Path(
 ).resolve()
 
 
+# フォントだけ配信を遅らせ、読み込みと導入の終了が重なったときに表示が安定するか確認する。
 class Quiet(SimpleHTTPRequestHandler):
+    # HTTP GETを処理する。Montserratへの要求だけ指定秒数待ってから標準の配信処理に渡す。戻り値は None。
     def do_GET(self):
         if self.path == "/fonts/montserrat-latin.woff2":
             sleep(2.45)
         super().do_GET()
 
+    # HTTPサーバーが渡すログ引数を受け取る。出力せず None を返す。
     def log_message(self, *_):
         pass
 
@@ -34,6 +39,7 @@ Thread(target=server.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{server.server_port}/"
 
 
+# page に必要な作品・写真・連絡先が揃うことを検証する。違いがあれば検証が失敗し、正常時の戻り値は None。
 def ready(page):
     page.locator("#project-list article").last.wait_for(state="attached", timeout=6000)
     assert page.locator("#project-list article").count() == 5
@@ -41,12 +47,14 @@ def ready(page):
     assert page.locator("a.email-pill").count() == 1
 
 
+# 確認の流れ。フォントの遅延、オフラインとJSONの異常系、掲載内容更新、波の順に検証する。
 with sync_playwright() as playwright:
     args = ["--no-sandbox", "--no-zygote", "--disable-dev-shm-usage"]
     exe = os.environ.get("CHROMIUM")
     browser = playwright.chromium.launch(args=args, **({"executable_path": exe} if exe else {}))
 
     # Check the first visible frame, then ask Chrome which face supplied the glyphs.
+    # Chrome DevTools Protocolを使い、指定されたフォント名と、画面の文字に実際に使われたフォントを照合する。
     page = browser.new_page()
     page.add_init_script("""document.addEventListener('DOMContentLoaded', () => {
       const intro = document.querySelector(".intro");
@@ -79,6 +87,7 @@ with sync_playwright() as playwright:
     print("PASS Montserrat renders after delayed delivery on first visit and reload.")
 
     # Offline HTML without JavaScript.
+    # JavaScriptが無効なときは、単体HTMLに埋め込まれた掲載内容だけで読めることを幅ごとに確認する。
     if old.is_file():
         page = browser.new_page(java_script_enabled=False, offline=True)
         page.goto(old.as_uri())
@@ -106,13 +115,14 @@ with sync_playwright() as playwright:
     for body in (None, "{unavailable JSON", '{"profile":{},"contact":{}}'):
         page = browser.new_page(reduced_motion="reduce")
 
+        # content.json への route を中断するか、テスト用のレスポンスを返す。外側の body で失敗の種類を切り替え、戻り値は None。
         def fail(route):
             if body is None:
                 route.abort()
             else:
                 route.fulfill(status=200, body=body, content_type="application/json")
 
-        page.route("**/content.json", fail)
+        page.route("**/src/content.json", fail)
         with page.expect_console_message(
             predicate=lambda msg: msg.text.startswith("Using the saved portfolio content.")
         ):
@@ -122,14 +132,14 @@ with sync_playwright() as playwright:
         page.close()
 
     # Live JSON updates and the Gmail link.
-    payload = json.loads((root / "content.json").read_text())
+    payload = json.loads((root / "src/content.json").read_text())
     payload["profile"]["name"] = "Dai Saito (update check)"
     payload["projects"][0]["links"] = [
         {"label": "Updated preview", "url": "https://example.com/updated-preview"}
     ]
     payload["projects"][1]["links"] = []
     page = browser.new_page(reduced_motion="reduce")
-    page.route("**/content.json", lambda route: route.fulfill(json=payload))
+    page.route("**/src/content.json", lambda route: route.fulfill(json=payload))
     page.goto(url)
     page.get_by_text("Dai Saito (update check)", exact=True).first.wait_for()
     ready(page)
@@ -150,6 +160,7 @@ with sync_playwright() as playwright:
     page.close()
 
     # Keyboard input and restored focus during the wave.
+    # 波の再生中は本文が操作対象外になり、終了後はキーボードの位置がプロフィールに戻ることを確かめる。
     page = browser.new_page(viewport={"width": 1440, "height": 900}, offline=True)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
