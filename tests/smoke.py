@@ -54,6 +54,29 @@ def gesture(page, mobile, delta):
     session.detach()
 
 
+# 同じ指を離さずに逆方向へ動かす。PCでは空から降下中にホイールを反転する。
+def reverse_flight(page, mobile):
+    if mobile:
+        session = page.context.new_cdp_session(page)
+        session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": 160, "y": 450}]})
+        session.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": 160, "y": 350}]})
+    else:
+        page.mouse.wheel(0, 100)
+    page.wait_for_function("scrollY > innerHeight * .4")
+    started = page.evaluate("performance.now()")
+    if mobile:
+        session.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": 160, "y": 455}]})
+        session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        session.detach()
+    else:
+        page.mouse.wheel(0, -100)
+    # 途中からの反転でも約2.2秒。終端では整数ピクセルへの丸めで少し早く0になる。
+    page.wait_for_function("scrollY === 0", timeout=3000)
+    assert 2000 <= page.evaluate("performance.now()") - started < 2800
+    assert opacity(page.locator(".sky-copy")) == 1
+    assert page.locator(".scroll-note").evaluate("el => !el.inert && el.tabIndex === 0")
+
+
 # page 内で selector が指すCanvasのアルファ値の合計を返す。粒や霞が描かれているかを同じ指標で比較する。
 def canvas_alpha(page, selector=".sky-particles"):
     return page.locator(selector).evaluate("""canvas => {
@@ -81,6 +104,15 @@ with sync_playwright() as playwright:
         page.set_default_timeout(7500)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
+        page.add_init_script("""
+          window.snapshotSwaps = 0;
+          new MutationObserver(records => {
+            for (const record of records) {
+              if (record.removedNodes.length && ["project-list", "about-photos", "profile-links"].includes(record.target.id))
+                window.snapshotSwaps++;
+            }
+          }).observe(document, {childList: true, subtree: true});
+        """)
         page.goto(url, wait_until="domcontentloaded")
         page.wait_for_selector(".intro-playing", state="attached")
         assert page.locator(".intro").evaluate("""el => {
@@ -93,8 +125,10 @@ with sync_playwright() as playwright:
             "intro-bloom": [1900, 200], "intro-fade": [2100, 500]
           };
           const bar = el.querySelector(".intro-bar");
+          const charge = el.getAnimations({subtree: true}).find(a => a.animationName === "intro-charge");
           return Object.entries(expected).every(([name, times]) =>
             times.every((time, index) => Math.abs(stages[name][index] - time) < .01)) &&
+            charge.effect.getKeyframes().every(frame => "boxShadow" in frame) &&
             Math.abs(bar.offsetWidth - el.clientWidth * .4) < 1 && bar.offsetHeight === 3 &&
             getComputedStyle(el).backgroundColor === "rgb(0, 0, 0)" && document.querySelector("main").inert;
         }""")
@@ -107,6 +141,7 @@ with sync_playwright() as playwright:
         page.evaluate("document.fonts.ready")
         assert page.locator(".journey-enabled").count() == 1
         assert page.locator(".project").count() == 5
+        assert page.evaluate("window.snapshotSwaps") == 0
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert page.locator("#sky-title span").last.evaluate(
             "el => el.getBoundingClientRect().right <= document.documentElement.clientWidth"
@@ -131,6 +166,7 @@ with sync_playwright() as playwright:
         scroll(page, "0")
         assert opacity(page.locator(".sky-copy")) == 1
 
+        reverse_flight(page, mobile)
         gesture(page, mobile, 100)
         page.wait_for_function('Math.abs(document.querySelector("#profile").getBoundingClientRect().top) < 1')
         page.wait_for_function('document.querySelector(".coast").dataset.landed === "true"')
@@ -284,6 +320,7 @@ with sync_playwright() as playwright:
         assert page.locator("#profile").evaluate("el => Math.abs(el.getBoundingClientRect().top) < 2")
         assert page.evaluate("location.hash") == ""
         assert opacity(page.locator("#profile-title")) == 1
+        assert page.locator(".wave-water").evaluate("canvas => canvas.width === 0 && canvas.height === 0")
         assert page.locator(".intro-active").count() == 0
         assert page.locator("main").get_attribute("inert") is None
         assert page.locator(".contact-decor img").evaluate_all("""imgs => imgs.every(img =>
@@ -303,6 +340,26 @@ with sync_playwright() as playwright:
         scroll(page, end)
         assert page.locator(".collage").get_attribute("data-photo-placement") == "done"
         assert opacity(photos.last) == 1
+        # 案内は元のページ内リンク。タップ／Enterともブラウザーのスクロール設定に従う。
+        scroll(page, "0")
+        note = page.locator(".scroll-note")
+        note.tap() if mobile else note.press("Enter")
+        page.wait_for_function('location.hash === "#profile" && Math.abs(document.querySelector("#profile").getBoundingClientRect().top) < 1', timeout=2200)
+        # 自動降下の途中で視覚効果を止めても操作をロックしない。
+        scroll(page, "0")
+        gesture(page, mobile, 100)
+        page.wait_for_function("scrollY > innerHeight * .3")
+        assert page.evaluate('scrollY < document.querySelector("#profile").offsetTop')
+        page.emulate_media(reduced_motion="reduce")
+        page.wait_for_selector("html:not(.journey-enabled)", state="attached")
+        assert page.locator(".coast, main, .scroll-note").evaluate_all("els => els.every(el => !el.inert)")
+        assert page.get_by_role("link", name="プロフィールに戻る").is_visible()
+        scroll(page, 'scrollY + document.querySelector("#projects").getBoundingClientRect().top')
+        page.emulate_media(reduced_motion="no-preference")
+        page.wait_for_selector(".journey-enabled", state="attached")
+        assert abs(page.locator("#projects").bounding_box()["y"]) < 2
+        scroll(page, "0")
+        assert opacity(page.locator(".sky-copy")) == 1
         assert not errors, errors
         print(f"PASS {prefix}: opening, reversible glyphs and dust, aligned About, wave and return")
         page.close()

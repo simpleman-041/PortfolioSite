@@ -20,17 +20,20 @@
       onload="this.media='all'"
       href="https://fonts.googleapis.com/css2?family=Monomakh&amp;family=Pacifico&amp;family=Zen+Old+Mincho:wght@400;700&amp;display=swap"
     >
-    <!-- motion.js は描画前に導入の有無を決める。portfolio.js と journey.js はHTMLの解析後に、それぞれ掲載データと場面演出を扱う。 -->
+    <!-- 導入は描画前に判定する。場面の初期化は掲載データの取得を待たない。 -->
     <script src="src/motion.js"></script>
+    <script defer src="src/animation.js"></script>
+    <script defer src="src/particles.js"></script>
+    <script defer src="src/wave.js"></script>
+    <script defer src="src/journey.js"></script>
     <script src="src/portfolio.js" type="module"></script>
-    <script src="src/journey.js" defer></script>
   </head>
   <body>
     <!-- 導入の光は装飾。motion.js がクラスを付けたときだけ表示する。 -->
     <div class="intro" aria-hidden="true">
       <div class="intro-bar"></div>
     </div>
-    <main id="top">
+    <main id="top" data-content-sha256="6c7238e03e86351e60b6c46c1c31b7066c774c59c15a16d289e180ea8a30e9ab">
       <!-- ページ内移動を先に提示し、キーボードでフォーカスすると表示する。 -->
       <nav class="keyboard-nav" aria-label="ページ内の移動">
         <a class="skip-link" href="#about">本文へ移動</a>
@@ -42,7 +45,7 @@
         <div id="profile" class="profile-anchor" tabindex="-1"></div>
         <div class="flight-pin">
           <section class="scene sky" aria-labelledby="sky-title">
-            <!-- journey.js は .hero-dissolve の文字を読み取り、Canvas上に文字と同じ形の粒子を描く。 -->
+            <!-- particles.js は .hero-dissolve の文字を読み取り、Canvas上に文字と同じ形の粒子を描く。 -->
             <canvas class="sky-particles" aria-hidden="true"></canvas>
             <div class="sky-copy">
               <div class="hero-labels" lang="en">
@@ -309,7 +312,7 @@
     <canvas class="sandstorm" aria-hidden="true"></canvas>
     <div class="wave-cover" aria-hidden="true">
       <canvas class="wave-water"></canvas>
-      <!-- data-src にパスだけを持たせ、終幕に近づいた段階で journey.js が画像を取得する。 -->
+      <!-- data-src にパスだけを持たせ、終幕に近づいた段階で wave.js が画像を取得する。 -->
       <img class="wave-texture" data-src="img/web/wave.webp" alt="" width="1500" height="1000" decoding="async" hidden>
     </div>
   </body>

@@ -26,8 +26,9 @@
   --gutter: clamp(1rem, 5.5vw, 5rem);
 
   /* svh はブラウザーのバーが表示された状態を基準にした画面高の単位。距離を増やすとその場面が占めるスクロール範囲が長くなる。 */
-  /* 上から順に、空から海岸まで、海岸に留まる部分、砂煙からAboutへの切り替えに使う距離。 */
+  /* 上から順に、降下距離、着地から停止までの距離、海岸の全長、砂煙の長さ。 */
   --flight-length: 280svh;
+  --profile-offset: 24svh;
   --landing-hold: 77svh;
   --handoff-length: 50svh;
   /* 最下部からこの距離以内で下へ進むと波が始まる。大きくすると下端から離れた位置でも始まる。 */
@@ -964,7 +965,8 @@ a:focus-visible {
 }
 
 .journey-enabled .profile-anchor {
-  top: calc(var(--flight-length) + 24svh);
+  top: var(--flight-length);
+  margin-block-start: var(--profile-offset);
 }
 
 .journey-enabled .flight-pin {
@@ -1035,8 +1037,7 @@ a:focus-visible {
   left: var(--x);
   top: var(--y);
   background: var(--asset) center / contain no-repeat;
-  opacity: var(--cloud-o, 0);
-  transform: translateY(var(--cloud-y, 0px));
+  opacity: 0;
   mask-image: linear-gradient(90deg, transparent, #000 10% 88%, transparent),
               linear-gradient(180deg, transparent, #000 12% 82%, transparent);
   mask-composite: intersect;
@@ -1098,7 +1099,7 @@ a:focus-visible {
   position: absolute;
   inset: 0;
   background: url("../img/web/cloud_interior.webp") center / cover;
-  opacity: var(--cloud-interior, 0);
+  opacity: 0;
   mask-image: radial-gradient(ellipse at center, #000 19%, #0009 57%, #0003 92%);
 }
 
@@ -1122,8 +1123,8 @@ a:focus-visible {
   transition: opacity 1000ms linear;
 }
 
-.journey-enabled .coast-copy > :not(#profile-title) {
-  visibility: var(--profile-visible, hidden);
+.journey-enabled .coast:not([data-landed="true"]) .coast-copy > :not(#profile-title) {
+  visibility: hidden;
 }
 
 .journey-enabled .contact {
@@ -1160,6 +1161,7 @@ a:focus-visible {
 
 .journey-enabled .wave-cover {
   z-index: 9;
+  overflow: clip;
   width: var(--wave-width, 100%);
   opacity: var(--wave-opacity, 1);
 }
@@ -1175,7 +1177,7 @@ a:focus-visible {
   pointer-events: auto;
 }
 
-/* journey.js が使う浮き上がりの倍率。--wave-lift-scale は文章の上昇量、--wave-weight は要素ごとの持ち上がり方や揺れの大きさに効く。 */
+/* wave.js が使う浮き上がりの倍率。--wave-lift-scale は文章の上昇量、--wave-weight は要素ごとの持ち上がり方や揺れの大きさに効く。 */
 .wave-running #contact > :not(.return-profile, .contact-decor) {
   --wave-lift-scale: 1.15;
 }
@@ -1201,13 +1203,8 @@ a:focus-visible {
 @media (max-width: 720px) {
   :root {
     --flight-length: 235svh;
+    --profile-offset: 20svh;
     --landing-hold: 59svh;
-  }
-  .profile-anchor {
-    top: 100svh;
-  }
-  .journey-enabled .profile-anchor {
-    top: calc(var(--flight-length) + 20svh);
   }
   .sky {
     background-position: 51% center;

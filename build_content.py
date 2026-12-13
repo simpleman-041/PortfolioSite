@@ -3,6 +3,7 @@
 # src/content.json の掲載内容を index.html の保存版に反映する。実行時にJSONを取得できない場合もHTMLだけで内容を読めるようにする。
 # portfolio.js も同じ掲載データを描画するため、要素の構造やクラスを変更するときは両方を参照する。
 import argparse
+import hashlib
 import json
 import re
 from html import escape
@@ -165,6 +166,17 @@ def replace_snapshot(markup, field, body):
 # data の掲載内容をすべてレンダリングし、markup の各保存欄を更新したHTMLを返す。
 # make-preview.py もこの関数を呼び、プレビュー専用に別のHTMLを管理せず同じ掲載内容を埋め込む。
 def mark_snapshot(markup, data):
+    # portfolio.js の JSON.stringify と同じ形式で照合し、同じ掲載内容なら保存版のDOMをそのまま使う。
+    serialized = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    digest = hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+    markup, count = re.subn(
+        r'(<main\b[^>]*?\bid="top")(?:\s+data-content-sha256="[^"]*")?',
+        rf'\g<1> data-content-sha256="{digest}"',
+        markup,
+        count=1,
+    )
+    assert count == 1, "main#top"
+
     profile = data["profile"]
     contact = data["contact"]
     image_sizes = data.get("imageSizes") or {}
@@ -210,8 +222,8 @@ if __name__ == "__main__":
 
     root = Path(__file__).resolve().parent
     page = root / "index.html"
-    original = page.read_text()
-    content = json.loads((root / "src/content.json").read_text())
+    original = page.read_text(encoding="utf-8")
+    content = json.loads((root / "src/content.json").read_text(encoding="utf-8"))
     updated = mark_snapshot(original, content)
 
     if args.check:
@@ -221,4 +233,4 @@ if __name__ == "__main__":
                 "python build_content.py を実行してください。"
             )
     else:
-        page.write_text(updated)
+        page.write_text(updated, encoding="utf-8")

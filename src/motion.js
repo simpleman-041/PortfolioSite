@@ -25,6 +25,8 @@
     return Promise.race([loaded, deadline]).then(ready => {
       clearTimeout(timeout);
       if (!ready) root.style.setProperty("--hero-font", "sans-serif");
+      // 読み込み中にスクロールが始まっていたら、確定した書体で粒子の位置を更新する。
+      document.dispatchEvent(new Event("hero-font-ready"));
     });
   }
 
@@ -53,7 +55,7 @@
     if (!root.classList.contains("intro-active")) return;
     const intro = document.querySelector(".intro");
     const main = document.querySelector("main");
-    if (!intro || !main || scrollY !== 0) {
+    if (!intro?.getAnimations || !main || scrollY !== 0) {
       finishIntro();
       return;
     }
@@ -69,7 +71,6 @@
     // フェード開始予定に最大1.5秒の猶予を足す。猶予を増やすと遅い環境でも指定フォントを待ちやすくなる。
     const font = prepareHeroFont(delay + 1500);
     if (font) {
-      // Keep the completed white overlay in place if the typeface loads late.
       // 背景のフェードだけを止め、光が広がる間にフォントを待つ。再開位置はフェードの開始時刻を上限にする。
       const started = performance.now();
       fade.pause();

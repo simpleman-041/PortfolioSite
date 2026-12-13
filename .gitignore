@@ -1,3 +1,5 @@
 .agents
 /node_modules/
 /dist/
+/.preview/
+__pycache__/

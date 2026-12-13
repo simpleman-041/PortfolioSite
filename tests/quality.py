@@ -23,9 +23,11 @@ html = Path(
 
 # フォントだけ配信を遅らせ、読み込みと導入の終了が重なったときに表示が安定するか確認する。
 class Quiet(SimpleHTTPRequestHandler):
+    delay_font = True
+
     # HTTP GETを処理する。Montserratへの要求だけ指定秒数待ってから標準の配信処理に渡す。戻り値は None。
     def do_GET(self):
-        if self.path == "/fonts/montserrat-latin.woff2":
+        if self.delay_font and self.path == "/fonts/montserrat-latin.woff2":
             sleep(2.45)
         super().do_GET()
 
@@ -84,6 +86,7 @@ with sync_playwright() as playwright:
         faces = cdp.send("CSS.getPlatformFontsForNode", title)["fonts"]
         assert faces and all(face["isCustomFont"] and "Montserrat" in face["familyName"] for face in faces), faces
     page.close()
+    Quiet.delay_font = False
     print("PASS Montserrat renders after delayed delivery on first visit and reload.")
 
     # Offline HTML without JavaScript.
@@ -111,6 +114,16 @@ with sync_playwright() as playwright:
         page.close()
     print("PASS v3: offline / JavaScript off / 320, 390, 768, 1440 px.")
 
+    # index.html を直接開く場合も、導入後の演出を初期化できること。
+    page = browser.new_page(offline=True)
+    page.goto((root / "index.html").as_uri() + "#top")
+    page.wait_for_selector("html.journey-enabled", state="attached", timeout=4000)
+    page.keyboard.press("PageDown")
+    page.wait_for_function('document.querySelector(".coast").dataset.landed === "true"', timeout=4500)
+    page.wait_for_function('Math.abs(document.querySelector("#profile").getBoundingClientRect().top) < 1')
+    page.close()
+    print("PASS local file: animated journey from sky to coast.")
+
     # Saved content when JSON is unavailable or invalid.
     for body in (None, "{unavailable JSON", '{"profile":{},"contact":{}}'):
         page = browser.new_page(reduced_motion="reduce")
@@ -132,7 +145,7 @@ with sync_playwright() as playwright:
         page.close()
 
     # Live JSON updates and the Gmail link.
-    payload = json.loads((root / "src/content.json").read_text())
+    payload = json.loads((root / "src/content.json").read_text(encoding="utf-8"))
     payload["profile"]["name"] = "Dai Saito (update check)"
     payload["projects"][0]["links"] = [
         {"label": "Updated preview", "url": "https://example.com/updated-preview"}
