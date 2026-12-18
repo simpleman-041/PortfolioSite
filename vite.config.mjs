@@ -37,6 +37,7 @@ function portfolioAssets() {
       const staticFiles = new Set([
         'src/content.json',
         'src/motion.js',
+        'img/web/sea_trip.webp', // Keep the URL used by social previews stable across deployments.
         'img/web/wave.webp', // Read from the HTML data-src attribute near the end of the journey.
         'fonts/OFL.txt',
         ...imagePaths,
